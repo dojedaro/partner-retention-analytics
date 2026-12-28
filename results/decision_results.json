@@ -1,0 +1,105 @@
+{
+  "top_10pct": {
+    "calls_per_100_partners": 10,
+    "policies": {
+      "random": {
+        "churners_per_100_calls": 18.988095238095237,
+        "ci95": [
+          12.5,
+          25.915178571428555
+        ],
+        "calls_per_churner_reached": 5.266457680250784
+      },
+      "rule_no_autoship": {
+        "churners_per_100_calls": 21.69345238095238,
+        "ci95": [
+          14.285714285714285,
+          29.464285714285715
+        ],
+        "calls_per_churner_reached": 4.6096858279599395
+      },
+      "logistic_regression": {
+        "churners_per_100_calls": 20.535714285714285,
+        "ci95": [
+          12.5,
+          29.464285714285715
+        ],
+        "calls_per_churner_reached": 4.869565217391305
+      }
+    },
+    "paired_diff_logreg_minus_rule": {
+      "mean": -1.0080357142857144,
+      "ci95": [
+        -11.607142857142856,
+        9.821428571428573
+      ]
+    },
+    "paired_diff_logreg_minus_random": {
+      "mean": 1.6258928571428573,
+      "ci95": [
+        -8.035714285714288,
+        12.5
+      ]
+    },
+    "paired_diff_rule_minus_random": {
+      "mean": 2.6339285714285716,
+      "ci95": [
+        -7.165178571428573,
+        12.500000000000002
+      ]
+    }
+  },
+  "top_20pct": {
+    "calls_per_100_partners": 20,
+    "policies": {
+      "random": {
+        "churners_per_100_calls": 19.080357142857142,
+        "ci95": [
+          13.839285714285715,
+          24.107142857142858
+        ],
+        "calls_per_churner_reached": 5.240992044922789
+      },
+      "rule_no_autoship": {
+        "churners_per_100_calls": 21.760416666666668,
+        "ci95": [
+          16.517857142857142,
+          27.24330357142856
+        ],
+        "calls_per_churner_reached": 4.59550023934897
+      },
+      "logistic_regression": {
+        "churners_per_100_calls": 24.107142857142858,
+        "ci95": [
+          18.75,
+          29.910714285714285
+        ],
+        "calls_per_churner_reached": 4.148148148148148
+      }
+    },
+    "paired_diff_logreg_minus_rule": {
+      "mean": 2.3991071428571433,
+      "ci95": [
+        -4.475446428571429,
+        9.374999999999996
+      ]
+    },
+    "paired_diff_logreg_minus_random": {
+      "mean": 5.307589285714285,
+      "ci95": [
+        -1.7857142857142847,
+        11.607142857142858
+      ]
+    },
+    "paired_diff_rule_minus_random": {
+      "mean": 2.908482142857143,
+      "ci95": [
+        -3.571428571428573,
+        9.375
+      ]
+    }
+  },
+  "n_test": 1120,
+  "test_churn_rate": 0.18928571428571428,
+  "rule_ties_model_at_both_budgets": true
+}

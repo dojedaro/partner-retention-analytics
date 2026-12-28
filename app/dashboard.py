@@ -38,6 +38,17 @@ with t1:
     rows = [{"model": k, **{kk: round(vv, 3) for kk, vv in v.items() if isinstance(vv, float)}}
             for k, v in churn["metrics"].items()]
     st.dataframe(pd.DataFrame(rows), use_container_width=True)
+    dec_path = os.path.join(R, "decision_results.json")
+    if os.path.exists(dec_path):
+        dec = json.load(open(dec_path))
+        st.markdown("**Decision value: churners reached per 100 calls (95% CI)**")
+        drows = []
+        for b in ("top_10pct", "top_20pct"):
+            for k, v in dec[b]["policies"].items():
+                drows.append({"budget": b, "policy": k, "churners_per_100_calls": round(v["churners_per_100_calls"], 1),
+                              "ci_low": round(v["ci95"][0], 1), "ci_high": round(v["ci95"][1], 1)})
+        st.dataframe(pd.DataFrame(drows), use_container_width=True)
+        st.image(os.path.join(ROOT, "docs", "decision_value.png"))
     p = pd.read_csv(os.path.join(D, "partners.csv"))
     m = pd.read_csv(os.path.join(D, "monthly.csv"))
     curves = retention_curves(p, m, group_col=True)

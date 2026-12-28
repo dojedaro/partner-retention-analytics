@@ -270,3 +270,161 @@ partners 5100 rows, monthly 45025 rows, texts 609 rows -> data\raw
 3     product_knowledge         103     37             908                         4.075               0.725      0.478       1.035
 4   recruiting_pressure          95     60             617                         9.724               2.064      1.519       2.871
 5       success_stories         107     31            1062                         2.919               0.487      0.325       0.716
+A_3m_original_split 1603 1120 0.189 {'rule_no_autoship': (0.568, [0.541, 0.593], 0.219), 'logistic_regression': (0.57, [0.53, 0.61], 0.205), 'gradient_boosting': (0.557, [0.517, 0.595], 0.214)}
+B_3m_matched_cohorts 1047 1087 0.196 {'rule_no_autoship': (0.558, [0.531, 0.58], 0.217), 'logistic_regression': (0.591, [0.552, 0.63], 0.294), 'gradient_boosting': (0.563, [0.523, 0.604], 0.22)}
+C_6m_matched_cohorts 879 442 0.118 {'rule_no_autoship': (0.601, [0.541, 0.664], 0.152), 'logistic_regression': (0.584, [0.508, 0.669], 0.182), 'gradient_boosting': (0.513, [0.426, 0.603], 0.091)}
+{
+  "top_10pct": {
+    "calls_per_100_partners": 10,
+    "policies": {
+      "random": {
+        "churners_per_100_calls": 18.988095238095237,
+        "ci95": [
+          12.5,
+          25.915178571428555
+        ],
+        "calls_per_churner_reached": 5.266457680250784
+      },
+      "rule_no_autoship": {
+        "churners_per_100_calls": 21.69345238095238,
+        "ci95": [
+          14.285714285714285,
+          29.464285714285715
+        ],
+        "calls_per_churner_reached": 4.6096858279599395
+      },
+      "logistic_regression": {
+        "churners_per_100_calls": 20.535714285714285,
+        "ci95": [
+          12.5,
+          29.464285714285715
+        ],
+        "calls_per_churner_reached": 4.869565217391305
+      }
+    },
+    "paired_diff_logreg_minus_rule": {
+      "mean": -1.0080357142857144,
+      "ci95": [
+        -11.607142857142856,
+        9.821428571428573
+      ]
+    },
+    "paired_diff_logreg_minus_random": {
+      "mean": 1.6258928571428573,
+      "ci95": [
+        -8.035714285714288,
+        12.5
+      ]
+    },
+    "paired_diff_rule_minus_random": {
+      "mean": 2.6339285714285716,
+      "ci95": [
+        -7.165178571428573,
+        12.500000000000002
+      ]
+    }
+  },
+  "top_20pct": {
+    "calls_per_100_partners": 20,
+    "policies": {
+      "random": {
+        "churners_per_100_calls": 19.080357142857142,
+        "ci95": [
+          13.839285714285715,
+          24.107142857142858
+        ],
+        "calls_per_churner_reached": 5.240992044922789
+      },
+      "rule_no_autoship": {
+        "churners_per_100_calls": 21.760416666666668,
+        "ci95": [
+          16.517857142857142,
+          27.24330357142856
+        ],
+        "calls_per_churner_reached": 4.59550023934897
+      },
+      "logistic_regression": {
+        "churners_per_100_calls": 24.107142857142858,
+        "ci95": [
+          18.75,
+          29.910714285714285
+        ],
+        "calls_per_churner_reached": 4.148148148148148
+      }
+    },
+    "paired_diff_logreg_minus_rule": {
+      "mean": 2.3991071428571433,
+      "ci95": [
+        -4.475446428571429,
+        9.374999999999996
+      ]
+    },
+    "paired_diff_logreg_minus_random": {
+      "mean": 5.307589285714285,
+      "ci95": [
+        -1.7857142857142847,
+        11.607142857142858
+      ]
+    },
+    "paired_diff_rule_minus_random": {
+      "mean": 2.908482142857143,
+      "ci95": [
+        -3.571428571428573,
+        9.375
+      ]
+    }
+  },
+  "n_test": 1120,
+  "test_churn_rate": 0.18928571428571428,
+  "rule_ties_model_at_both_budgets": true
+}
+{
+  "n_eligible": 3268,
+  "overall_3m_churn": 0.17350061199510403,
+  "churn_by_autoship": [
+    {
+      "autoship_m3": 0,
+      "mean": 0.1946,
+      "size": 2580
+    },
+    {
+      "autoship_m3": 1,
+      "mean": 0.0945,
+      "size": 688
+    }
+  ],
+  "churn_by_seminars": [
+    {
+      "sem_group": "none",
+      "mean": 0.1886,
+      "size": 896
+    },
+    {
+      "sem_group": "up_to_1_per_month",
+      "mean": 0.1725,
+      "size": 2064
+    },
+    {
+      "sem_group": "more_than_1",
+      "mean": 0.1364,
+      "size": 308
+    }
+  ],
+  "churn_by_training": [
+    {
+      "train_group": "3_plus_modules",
+      "mean": 0.0864,
+      "size": 81
+    },
+    {
+      "train_group": "under_3_modules",
+      "mean": 0.1757,
+      "size": 3187
+    }
+  ],
+  "retention_month_12_by_autoship_m3": {
+    "autoship": 0.8168,
+    "no_autoship": 0.6571
+  },
+  "share_without_autoship_m3": 0.7894736842105263
+}

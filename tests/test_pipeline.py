@@ -198,3 +198,51 @@ def test_no_real_company_names_in_repository():
                 txt = open(os.path.join(dp, f), encoding="utf-8", errors="ignore").read()
                 for b in banned:
                     assert not b.search(txt), (f, b.pattern)
+
+
+# ---------------- round 2 ----------------
+from src import decision, window  # noqa: E402
+
+
+def test_six_month_features_do_not_use_future(cleaned):
+    p, m, _, _ = cleaned
+    f1 = features.snapshot_features(p, m, snap=6)
+    m2 = m.copy()
+    late = m2.tenure > 6
+    rng = np.random.default_rng(1)
+    m2.loc[late, "pv"] = rng.uniform(1, 4000, late.sum())
+    m2.loc[late, "seminars"] = 50
+    m2.loc[late, "team_size"] = 999
+    f2 = features.snapshot_features(p, m2, snap=6)
+    pd.testing.assert_frame_equal(f1, f2)
+    assert len(f1) < len(features.snapshot_features(p, m, snap=3))   # fewer partners survive to month 6
+
+
+def test_window_setups_are_label_safe_and_bad_split_is_caught():
+    for c in window.SETUPS.values():
+        window.assert_label_safe(c["snap"], c["train_max"], c["test_min"])
+    with pytest.raises(AssertionError):
+        window.assert_label_safe(6, 8, 9)
+
+
+def test_window_labels_use_correct_horizon(cleaned):
+    p, m, _, _ = cleaned
+    f = features.snapshot_features(p, m, snap=6)
+    y = window.labels(p, f, 6)
+    q = (p.set_index("partner_id").quit_month - p.set_index("partner_id").join_month).reindex(f.partner_id).to_numpy()
+    assert (y.to_numpy() == ((q >= 6) & (q <= 8)).astype(int)).all()
+
+
+def test_decision_reached_per_100_and_random_policy():
+    rng = np.random.default_rng(0)
+    y = np.array([1] * 20 + [0] * 180)
+    perfect = y + rng.random(200) * 1e-3
+    assert decision.reached_per_100(y, perfect, 0.10, rng) == pytest.approx(100.0)
+    res = decision.evaluate(y, {"random": np.zeros(200), "rule_no_autoship": np.zeros(200),
+                                "logistic_regression": perfect}, n_boot=100)
+    b = res["top_10pct"]
+    assert b["policies"]["random"]["churners_per_100_calls"] == pytest.approx(10.0, abs=3)
+    assert b["policies"]["logistic_regression"]["churners_per_100_calls"] == pytest.approx(100.0)
+    lo, hi = b["policies"]["random"]["ci95"]
+    assert lo <= 10.0 + 3 and hi >= 10.0 - 3
+    assert b["paired_diff_logreg_minus_random"]["ci95"][0] > 0     # a perfect policy clearly beats random

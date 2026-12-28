@@ -194,7 +194,7 @@ def run():
 
 def plot(yte, scores, calib, imp_out):
     from sklearn.metrics import roc_curve
-    fig, ax = plt.subplots(1, 3, figsize=(15, 4.4))
+    fig, ax = plt.subplots(1, 3, figsize=(16, 4.6))
     for k, c in [("logistic_regression", "#1b6ca8"), ("gradient_boosting", "#d1495b"), ("rule_no_autoship", "#8d99ae")]:
         fpr, tpr, _ = roc_curve(yte, scores[k])
         ax[0].plot(fpr, tpr, color=c, label=f"{k} (AUC {roc_auc_score(yte, scores[k]):.2f})")
@@ -211,7 +211,7 @@ def plot(yte, scores, calib, imp_out):
     imp = imp_out["gradient_boosting"].sort_values("mean_auc_drop")
     colors = ["#d1495b" if f in PLANTED_SIGN else "#8d99ae" for f in imp.feature]
     ax[2].barh(imp.feature, imp.mean_auc_drop, xerr=imp["std"], color=colors)
-    ax[2].set(title="Permutation importance (red = planted driver)", xlabel="Drop in test ROC-AUC")
+    ax[2].set(title="Permutation importance (red = planted)", xlabel="Drop in test ROC-AUC")
     plt.tight_layout()
     import os
     os.makedirs("docs", exist_ok=True)

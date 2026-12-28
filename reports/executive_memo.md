@@ -4,7 +4,9 @@ Note: this memo is based on SYNTHETIC data from a portfolio exercise. It shows h
 
 ## Bottom line
 In the synthetic data, 17.4% of partners who reach month 3 quit during months 4-6 (3,268 partners, `results/memo_numbers.json`).
-Our predictive models are only modestly better than a coin flip at picking who will quit (ROC-AUC 0.57 on later cohorts, against 0.57 for the simple rule "no auto-ship"; `results/churn_results.json`). So we recommend acting on the clear patterns below, not on individual risk scores.
+Our predictive models are only modestly better than a coin flip at picking who will quit (ROC-AUC 0.57 on later cohorts, against 0.57 for the simple rule "no auto-ship"; `results/churn_results.json`).
+
+**Decision value:** if the team can phone only 10% of new partners, calling those without auto-ship reaches 21.7 churners per 100 calls, the logistic-regression model 20.5, and random calling 19.0 (`results/decision_results.json`). The intervals overlap heavily (for example 14.3 to 29.5 for the rule), so a one-line rule matches the model and neither is shown to beat random calling here. The saving: no model needs to be built, run or maintained for this purpose. Using 6 months of behaviour instead of 3 did not improve prediction either (`results/window_results.json`). We therefore recommend acting on the broad patterns below, not on individual risk scores.
 
 ## Action 1. Get new partners onto auto-ship in their first 3 months
 3-month churn is 9.5% for partners on auto-ship by month 3 and 19.5% for those who are not. At month 12, 82% of the auto-ship group is still active versus 66% of the others. 79% of partners have not adopted auto-ship by month 3, so the reachable group is large. Caution: auto-ship partners may also be the more engaged ones, so a pilot with a control group is needed before we count on the full gap.

@@ -4,10 +4,22 @@
 
 The scenario: a direct-selling health-products company wants to understand why partners quit, what top performers do differently, and what partners say in seminars. The pipeline covers data cleaning, 3-month churn prediction, top-performer profiling, seminar topic modelling and sentiment, a Streamlit dashboard and a one-page executive memo.
 
-## Headline results (first and only evaluation run, seed 42)
-- Churn prediction is weak. The best model reaches ROC-AUC 0.57 on later cohorts, the same as the one-line rule "no auto-ship". The partner-level behaviours that were planted do show up as the most important features, but 3 months of behaviour is not enough to rank individual partners well.
-- Top-performer status is much more predictable (ROC-AUC 0.83 from early behaviours, 0.94 when early sales are added), and the planted drivers are recovered.
-- Seminar themes are recovered perfectly (ARI 1.00), but this is because the synthetic text is templated and easy. It tests the pipeline, not real-world language ability.
+## What this shows
+- A one-line rule ("partner has no auto-ship after 3 months") does as well as logistic regression and gradient boosting at picking which partners to call: at a 10% or 20% call budget, no policy, including the models, is reliably better than calling at random, and the rule saves building and running a model.
+- A longer behaviour window (6 months instead of 3) did not help in this simulation. What the data does show clearly: the planted drivers are recoverable, and top-performer status is predictable from early behaviour.
+- Everything is synthetic, so this tests the method, not the real world. Round-1 results are kept unchanged in `results/round1/`.
+
+| Question (test on later cohorts) | Result | Comparison |
+|---|---|---|
+| Churners reached per 100 calls, top 10% (95% CI) | Logistic regression 20.5 (12.5-29.5) | Rule 21.7 (14.3-29.5); random 19.0 (12.5-25.9) |
+| Churners reached per 100 calls, top 20% | Logistic regression 24.1 (18.8-29.9) | Rule 21.8 (16.5-27.2); random 19.1 (13.8-24.1) |
+| 3-month churn model, ROC-AUC | 0.570 (0.53-0.61) | Rule 0.568; majority 0.500 |
+| 6-month features, ROC-AUC (matched cohorts) | Logistic regression 0.584 (0.51-0.67) | 3-month features, same cohorts: 0.591 (0.55-0.63) |
+| Top-performer model, ROC-AUC | 0.826 from early behaviours | Auto-ship rule 0.582; majority 0.500 |
+| Seminar themes recovered (own templates), ARI | 1.00 | Random 0.00; K-means also 1.00 (text too easy) |
+| Churn by auto-ship at month 3 | 9.5% with auto-ship | 19.5% without |
+
+![Dashboard, Retention tab](docs/dashboard_retention.png)
 
 ## Data and planted effects
 5,000 partners, 24 months (Jan 2023 to Dec 2024), plus 600 seminar texts. Churn and top-performer drivers, irrelevant features and the planted dirt are listed in [`data/README.md`](data/README.md). The analysis is checked against them.
@@ -84,12 +96,42 @@ The planted direction is recovered: income worries and recruiting pressure above
 
 ![Seminar topics and churn](docs/nlp_topics_churn.png)
 
+## Round 2 results
+All round-2 numbers come from `results/decision_results.json` and `results/window_results.json`; the generator and planted effects were not touched, and re-running the pipeline reproduced the round-1 JSON files byte for byte.
+
+### Decision value (`src/decision.py`)
+Fixed budget: call the top 10% or 20% of the 1,120 test partners (18.9% of them churn in months 4-6). Metric: churners reached per 100 calls, bootstrap 95% CI (1,000 resamples).
+| Policy | Top 10% | Top 20% |
+|---|---|---|
+| Random | 19.0 (12.5-25.9) | 19.1 (13.8-24.1) |
+| Rule: no auto-ship (ties random) | 21.7 (14.3-29.5) | 21.8 (16.5-27.2) |
+| Logistic regression | 20.5 (12.5-29.5) | 24.1 (18.8-29.9) |
+| Logistic regression minus rule | -1.0 (-11.6 to 9.8) | 2.4 (-4.5 to 9.4) |
+| Logistic regression minus random | 1.6 (-8.0 to 12.5) | 5.3 (-1.8 to 11.6) |
+
+All differences have intervals that include zero. So the honest reading is: a one-line rule matches the model at 3 months, and neither is shown to beat random calling on this test set. For the business, the saving is that no model needs to be built or run to get the same outcome; the rule is free to compute. When ML starts to pay is not answered by this data: the longer window below did not show it either. Caveat: the rule flags 78% of partners, so "top 10%" under the rule is a random draw from the flagged group.
+
+### Does a longer behaviour window help?
+Declared in advance (see pre-registration above). Setups B and C use the same cohorts (train 0-5, gap 6-8, test 9-14); A is the round-1 split. B and C differ in label window (months 4-6 vs 7-9) and base rate (19.6% vs 11.8%), and C has fewer partners (they must survive to month 6), so the comparison is indicative only.
+| Setup | n train / test | Model | ROC-AUC (95% CI) | Precision, top 10% (95% CI) |
+|---|---|---|---|---|
+| A: 3-month, round-1 split | 1,603 / 1,120 | Logistic regression | 0.570 (0.53-0.61) | 0.205 (0.13-0.30) |
+| B: 3-month, matched cohorts | 1,047 / 1,087 | Logistic regression | 0.591 (0.55-0.63) | 0.294 (0.21-0.38) |
+| C: 6-month, matched cohorts | 879 / 442 | Logistic regression | 0.584 (0.51-0.67) | 0.182 (0.09-0.31) |
+| B | | Gradient boosting | 0.563 (0.52-0.60) | 0.220 (0.14-0.30) |
+| C | | Gradient boosting | 0.513 (0.43-0.60) | 0.091 (0.02-0.18) |
+| B | | Rule: no auto-ship | 0.558 (0.53-0.58) | 0.217 (0.14-0.30) |
+| C | | Rule: no auto-ship | 0.601 (0.54-0.66) | 0.152 (0.07-0.25) |
+No gain from 6-month features. Note the instability: on cohort set B the logistic regression reaches 29.4 churners per 100 calls (about 1.5x the 19.6% base rate), while on round-1 split A it is 20.5. A different split gives a noticeably different answer, which is another reason not to trust a single time split. The leakage test is extended to 6-month features (`tests/test_pipeline.py`).
+
+![Decision value and window](docs/decision_value.png)
+
 ## How to run
 ```
 pip install -r requirements.txt pytest
 python -m src.run_all 42          # generate, clean, model, write results/ and docs/
 python -m src.memo_numbers        # numbers quoted in the memo
-python -m pytest -q               # 16 tests
+python -m pytest -q               # 20 tests
 streamlit run app/dashboard.py    # 3 tabs: Retention, Top Performers, Seminar Voice
 ```
 Set `PRA_DATA` and `PRA_RESULTS` to write to other folders (used for the dev run on seed 7).
