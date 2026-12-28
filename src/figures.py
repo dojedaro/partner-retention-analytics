@@ -47,7 +47,7 @@ def make_overview(p, m, out_png):
     ax[0].legend()
     cohort = f.groupby("join_month").quit_month.apply(lambda s: s.notna().mean())
     ax[1].bar(cohort.index, cohort.values, color="#8d99ae")
-    ax[1].set(title="Share who quit within the window, by join cohort",
+    ax[1].set(title="Share who quit in the window, by cohort (synthetic)",
               xlabel="Join month (0 = Jan 2023)", ylabel="Share quit (older cohorts have longer exposure)")
     plt.tight_layout()
     os.makedirs(os.path.dirname(out_png) or ".", exist_ok=True)
@@ -56,11 +56,34 @@ def make_overview(p, m, out_png):
     return curves
 
 
+def nlp_chart(out_png):
+    """Quit-rate ratio by seminar topic with 95% CI. Topic names are the best-matching hidden theme (display only)."""
+    import json
+    r = json.load(open(config.result("nlp_results.json")))
+    t = pd.DataFrame(r["churn_by_topic"])
+    t["name"] = [g.replace("topic_", "topic ") + ": " + b.replace("_", " ").capitalize()
+                 for g, b in zip(t.group, t.best_match_theme)]
+    t = t.sort_values("rate_ratio_vs_rest")
+    fig, ax = plt.subplots(figsize=(9, 4.2))
+    ax.errorbar(t.rate_ratio_vs_rest, range(len(t)), xerr=[t.rate_ratio_vs_rest - t.rr_ci_low, t.rr_ci_high - t.rate_ratio_vs_rest],
+                fmt="o", color="#1b6ca8", ecolor="black", capsize=3)
+    ax.axvline(1, color="grey", ls=":")
+    ax.set_yticks(range(len(t)))
+    ax.set_yticklabels(t.name)
+    ax.set(xlabel="Quit rate vs all other partners (ratio, 95% bootstrap CI)",
+           title="Quit rate by seminar topic (synthetic)")
+    plt.tight_layout()
+    plt.savefig(out_png, dpi=130)
+    plt.close()
+
+
 def run():
     p = pd.read_csv(config.processed("partners.csv"))
     m = pd.read_csv(config.processed("monthly.csv"))
     d = "docs" if config.RESULTS == "results" else config.RESULTS
     make_overview(p, m, os.path.join(d, "retention_overview.png"))
+    if os.path.exists(config.result("nlp_results.json")):
+        nlp_chart(os.path.join(d, "nlp_topics_churn.png"))
 
 
 if __name__ == "__main__":

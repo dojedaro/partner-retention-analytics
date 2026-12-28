@@ -14,6 +14,24 @@ from src.figures import retention_curves  # noqa: E402
 R = os.path.join(ROOT, "results")
 D = os.path.join(ROOT, "data", "processed")
 
+NICE = {"roc_auc": "ROC-AUC", "pr_auc": "PR-AUC", "precision_at_top10pct": "Precision, top 10%",
+        "recall_at_top10pct": "Recall, top 10%", "lift_at_top10pct": "Lift, top 10%", "brier": "Brier score",
+        "model": "Model", "feature": "Feature", "tp_mean": "Top performers: mean", "other_mean": "Others: mean",
+        "cohens_d": "Effect size (Cohen's d)", "ci_low": "CI low", "ci_high": "CI high",
+        "odds_ratio_per_sd": "Odds ratio per +1 SD", "n_partners": "Partners", "top_words": "Top words",
+        "quits_per_100_partner_months": "Quits per 100 partner-months", "rate_ratio_vs_rest": "Rate ratio vs rest",
+        "rr_ci_low": "Ratio CI low", "rr_ci_high": "Ratio CI high", "group": "Topic", "text": "Text",
+        "sentiment": "Sentiment", "quit": "Quit (1 = yes)"}
+
+
+def show(df, **kw):
+    df = df.rename(columns=NICE).copy()
+    for c in df.columns:
+        if df[c].dtype == object:
+            df[c] = df[c].fillna("")
+    st.dataframe(df, hide_index=True, width="stretch", **kw)
+
+
 st.set_page_config(page_title="Partner retention analytics (synthetic data)", layout="wide")
 st.title("Partner retention analytics")
 st.warning("All data in this dashboard is SYNTHETIC. It is a portfolio exercise, not real member or company data.")
@@ -35,58 +53,69 @@ with t1:
     c[0].metric("Train / test partners", f"{sp['n_train']} / {sp['n_test']}")
     c[1].metric("Test churn rate", f"{sp['test_churn_rate']:.1%}")
     c[2].metric("Best ROC-AUC (test)", f"{max(v['roc_auc'] for v in churn['metrics'].values()):.3f}")
-    rows = [{"model": k, **{kk: round(vv, 3) for kk, vv in v.items() if isinstance(vv, float)}}
-            for k, v in churn["metrics"].items()]
-    st.dataframe(pd.DataFrame(rows), use_container_width=True)
+    keep = ["roc_auc", "pr_auc", "precision_at_top10pct", "recall_at_top10pct", "lift_at_top10pct", "brier"]
+    rows = [{"model": k, **{kk: round(v[kk], 3) for kk in keep}} for k, v in churn["metrics"].items()]
+    show(pd.DataFrame(rows))
+    st.caption("For the rule, top-10% figures are an average over random draws from the 78% of partners it flags.")
     dec_path = os.path.join(R, "decision_results.json")
     if os.path.exists(dec_path):
         dec = json.load(open(dec_path))
         st.markdown("**Decision value: churners reached per 100 calls (95% CI)**")
         drows = []
-        for b in ("top_10pct", "top_20pct"):
+        for b, lab in (("top_10pct", "Call top 10%"), ("top_20pct", "Call top 20%")):
             for k, v in dec[b]["policies"].items():
-                drows.append({"budget": b, "policy": k, "churners_per_100_calls": round(v["churners_per_100_calls"], 1),
-                              "ci_low": round(v["ci95"][0], 1), "ci_high": round(v["ci95"][1], 1)})
-        st.dataframe(pd.DataFrame(drows), use_container_width=True)
+                drows.append({"Budget": lab, "Policy": k.replace("_", " "),
+                              "Churners per 100 calls": round(v["churners_per_100_calls"], 1),
+                              "CI low": round(v["ci95"][0], 1), "CI high": round(v["ci95"][1], 1)})
+        st.dataframe(pd.DataFrame(drows), hide_index=True, width="stretch")
         st.image(os.path.join(ROOT, "docs", "decision_value.png"))
     p = pd.read_csv(os.path.join(D, "partners.csv"))
     m = pd.read_csv(os.path.join(D, "monthly.csv"))
     curves = retention_curves(p, m, group_col=True)
+    st.markdown("**Retention by tenure month (synthetic)**")
     st.line_chart(pd.DataFrame({"Auto-ship by month 3": curves[1], "No auto-ship by month 3": curves[0]},
-                               index=range(1, 13)))
+                               index=pd.Index(range(1, 13), name="Tenure month")),
+                  x_label="Tenure month", y_label="Share of partners still active")
     img = os.path.join(ROOT, "docs", "churn_model.png")
     if os.path.exists(img):
-        st.image(img, caption="ROC, calibration and permutation importance on the test cohorts")
-    sc = pd.read_csv(os.path.join(R, "churn_test_scores.csv")).sort_values("risk_gb", ascending=False)
-    st.markdown("**Highest-risk 10% of test partners (gradient boosting score)**")
-    top = sc.head(max(1, int(0.1 * len(sc))))
-    st.dataframe(top, use_container_width=True)
-    st.caption(f"Share of these who really quit in months 4-6: {top.churned_3m.mean():.1%}")
+        st.image(img, caption="ROC, calibration and permutation importance on the test cohorts (synthetic)")
+    sc = pd.read_csv(os.path.join(R, "churn_test_scores.csv")).sort_values("risk_lr", ascending=False)
+    top = sc.head(max(1, int(0.1 * len(sc))))[["partner_id", "join_month", "risk_lr", "churned_3m"]]
+    st.markdown("**Highest-risk 10% of test partners (logistic regression score)**")
+    show(top.rename(columns={"partner_id": "Partner", "join_month": "Join month", "risk_lr": "Risk score",
+                             "churned_3m": "Quit within 3 months (1 = yes)"}).round(3))
+    st.caption(f"Share of these who really quit: {top.churned_3m.mean():.1%} (all test partners: "
+               f"{sc.churned_3m.mean():.1%}). The one-line rule 'no auto-ship' does about as well.")
 
 with t2:
     st.subheader("Top performers (TP) vs everyone else, first 3 months of tenure")
     st.write(tp["definition"])
-    prof = pd.DataFrame(tp["profile"])
-    st.dataframe(prof.round(3), use_container_width=True)
+    prof = pd.DataFrame(tp["profile"]).drop(columns=["ci_excludes_zero", "planted_driver"])
+    show(prof.round(3))
     img = os.path.join(ROOT, "docs", "tp_profile.png")
     if os.path.exists(img):
         st.image(img)
     st.markdown("**Explainable model (logistic regression), odds ratio per +1 SD**")
-    st.dataframe(pd.DataFrame(tp["odds_ratios_behaviours_model"]).round(3), use_container_width=True)
+    show(pd.DataFrame(tp["odds_ratios_behaviours_model"]).drop(columns=["planted_driver"]).round(3))
     st.markdown("**Test metrics vs baselines**")
-    st.dataframe(pd.DataFrame(tp["metrics"]).T.round(3), use_container_width=True)
+    mt = pd.DataFrame(tp["metrics"]).T.round(3).reset_index().rename(columns={"index": "model"})
+    show(mt)
 
 with t3:
     st.subheader("Seminar and feedback texts: topics, sentiment, churn")
     s = nl["topic_scores"]
-    st.write(f"Topic recovery vs hidden themes: ARI {s['ari']:.3f}, best-match accuracy {s['best_match_accuracy']:.3f} "
-             f"(random baseline accuracy {nl['random_baseline']['best_match_accuracy_mean']:.3f}).")
+    hp = os.path.join(R, "nlp_holdout_results.json")
+    hacc = json.load(open(hp))["nmf_k6"]["best_match_accuracy"] if os.path.exists(hp) else None
+    st.write(f"Topic recovery on the project's own templated texts: ARI {s['ari']:.2f}, best-match accuracy "
+             f"{s['best_match_accuracy']:.2f} (random {nl['random_baseline']['best_match_accuracy_mean']:.2f}). "
+             + (f"On 360 harder independent texts the same pipeline gets accuracy {hacc:.2f} (see README), so treat "
+                "these theme-quit ratios as a test of the method on easy text." if hacc is not None else ""))
     by = pd.DataFrame(nl["churn_by_topic"])
-    st.dataframe(by[["group", "top_words", "n_partners", "quits_per_100_partner_months",
-                     "rate_ratio_vs_rest", "rr_ci_low", "rr_ci_high"]].round(2), use_container_width=True)
+    show(by[["group", "top_words", "n_partners", "quits_per_100_partner_months",
+             "rate_ratio_vs_rest", "rr_ci_low", "rr_ci_high"]].round(2))
     img = os.path.join(ROOT, "docs", "nlp_topics_churn.png")
     if os.path.exists(img):
         st.image(img)
     texts = pd.read_csv(os.path.join(R, "text_topics.csv"))
     topic = st.selectbox("Browse texts in topic", sorted(texts.topic.unique()))
-    st.dataframe(texts[texts.topic == topic][["text", "sentiment", "quit"]].head(25), use_container_width=True)
+    show(texts[texts.topic == topic][["text", "sentiment", "quit"]].head(25).round(2))

@@ -40,6 +40,6 @@ and sales entered 1000x too large. Blank and duplicate seminar texts.
 
 ## Definitions
 - 3-month churn: partner was active through tenure month 3 and was last active in tenure month 3, 4 or 5
-  (i.e. inactive during months 4-6).
+  (quits within the next 3 months).
 - Top performer (TP): top 10% by mean monthly PV over tenure months 4-12, among partners still active at month 12.
 - Rank is derived from late sales and is therefore never used as a feature.

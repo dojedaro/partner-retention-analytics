@@ -42,6 +42,18 @@
       "size": 3187
     }
   ],
+  "churn_by_autoship_test_cohorts": [
+    {
+      "autoship_m3": 0,
+      "mean": 0.2161,
+      "size": 870
+    },
+    {
+      "autoship_m3": 1,
+      "mean": 0.096,
+      "size": 250
+    }
+  ],
   "retention_month_12_by_autoship_m3": {
     "autoship": 0.8168,
     "no_autoship": 0.6571

@@ -199,19 +199,19 @@ def plot(yte, scores, calib, imp_out):
         fpr, tpr, _ = roc_curve(yte, scores[k])
         ax[0].plot(fpr, tpr, color=c, label=f"{k} (AUC {roc_auc_score(yte, scores[k]):.2f})")
     ax[0].plot([0, 1], [0, 1], "k:", lw=1)
-    ax[0].set(title="ROC, later cohorts (test)", xlabel="False positive rate", ylabel="True positive rate")
+    ax[0].set(title="ROC, later cohorts (synthetic)", xlabel="False positive rate", ylabel="True positive rate")
     ax[0].legend(fontsize=8)
     for k, c in [("logistic_regression", "#1b6ca8"), ("gradient_boosting", "#d1495b")]:
         t = pd.DataFrame(calib[k]["bins"])
         ax[1].plot(t.mean_predicted, t.observed_rate, "o-", color=c, label=k)
     mx = max(ax[1].get_xlim()[1], ax[1].get_ylim()[1])
     ax[1].plot([0, mx], [0, mx], "k:", lw=1)
-    ax[1].set(title="Calibration (5 bins)", xlabel="Mean predicted risk", ylabel="Observed churn rate")
+    ax[1].set(title="Calibration, 5 bins (synthetic)", xlabel="Mean predicted risk", ylabel="Observed churn rate")
     ax[1].legend(fontsize=8)
     imp = imp_out["gradient_boosting"].sort_values("mean_auc_drop")
     colors = ["#d1495b" if f in PLANTED_SIGN else "#8d99ae" for f in imp.feature]
     ax[2].barh(imp.feature, imp.mean_auc_drop, xerr=imp["std"], color=colors)
-    ax[2].set(title="Permutation importance (red = planted)", xlabel="Drop in test ROC-AUC")
+    ax[2].set(title="Permutation importance (synthetic)", xlabel="Drop in test ROC-AUC (red = planted driver)")
     plt.tight_layout()
     import os
     os.makedirs("docs", exist_ok=True)

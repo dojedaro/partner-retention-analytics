@@ -2,7 +2,8 @@
 
 Policies (test cohorts 12-17, 3-month churn): random, the "no auto-ship" rule, logistic regression.
 Budget = top 10% or top 20% of partners are called. Metric = churners reached per 100 calls.
-Ties (the rule flags 78% of partners) are broken at random inside each bootstrap draw.
+Random = base rate (expected value). The rule's ties (it flags 78% of partners) are averaged exactly.
+All differences are PAIRED: every arm is evaluated on the same bootstrap resample.
 """
 import json
 
@@ -19,42 +20,57 @@ from src.features import CATEGORICAL, NUMERIC
 BUDGETS = (0.10, 0.20)
 
 
-def reached_per_100(y, score, frac, rng):
-    k = max(1, int(round(frac * len(y))))
-    order = np.lexsort((rng.random(len(y)), -score))[:k]
-    return 100.0 * y[order].mean()
+def reached_per_100(y, score, frac, rng=None):
+    """Expected churners reached per 100 calls when the top `frac` of partners by score are called.
+    Ties are averaged exactly (every tie-break order equally likely), so a constant score gives the base
+    rate and the rule gets its expected value with no sampling noise. `rng` is accepted for compatibility."""
+    y = np.asarray(y, dtype=float)
+    score = np.asarray(score, dtype=float)
+    n = len(y)
+    k = max(1, int(round(frac * n)))
+    order = np.argsort(-score, kind="stable")
+    ys, ss = y[order], score[order]
+    expected, taken, start = 0.0, 0, 0
+    while start < n and taken < k:
+        end = start
+        while end < n and ss[end] == ss[start]:
+            end += 1
+        size = end - start
+        take = min(size, k - taken)
+        expected += ys[start:end].mean() * take      # expected positives from this tie group
+        taken += take
+        start = end
+    return 100.0 * expected / k
 
 
 def evaluate(y, scores, n_boot=1000, seed=SEED):
-    """scores: dict policy -> score array. Returns per budget: point estimate, CI, paired differences."""
+    """scores: dict policy -> score array ("random" should be a constant array).
+    All arms use the SAME bootstrap resample in every draw, so differences are paired."""
     rng = np.random.default_rng(seed)
     y = np.asarray(y)
     n = len(y)
     res = {}
+    ci = lambda a: [float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5))]
     for frac in BUDGETS:
         draws = {k: [] for k in scores}
         for _ in range(n_boot):
             i = rng.integers(0, n, n)
             for k, s in scores.items():
-                draws[k].append(reached_per_100(y[i], s[i], frac, rng))
+                draws[k].append(reached_per_100(y[i], s[i], frac))
         d = {k: np.array(v) for k, v in draws.items()}
-        ci = lambda a: [float(np.percentile(a, 2.5)), float(np.percentile(a, 97.5))]
-        point = {k: reached_per_100(y, s, frac, np.random.default_rng(seed + 1)) for k, s in scores.items()}
-        # point estimate for tied scores: average over random tie-breaks
-        for k, s in scores.items():
-            if len(np.unique(s)) < n:
-                r2 = np.random.default_rng(seed + 2)
-                point[k] = float(np.mean([reached_per_100(y, s, frac, r2) for _ in range(300)]))
+        point = {k: reached_per_100(y, s, frac) for k, s in scores.items()}
+
+        def diff(a, b):
+            x = d[a] - d[b]
+            return {"point": point[a] - point[b], "mean": float(x.mean()), "ci95": ci(x)}
+
         res[f"top_{int(frac * 100)}pct"] = {
             "calls_per_100_partners": int(round(frac * 100)),
             "policies": {k: {"churners_per_100_calls": point[k], "ci95": ci(d[k]),
                              "calls_per_churner_reached": 100.0 / point[k]} for k in scores},
-            "paired_diff_logreg_minus_rule": {"mean": float(np.mean(d["logistic_regression"] - d["rule_no_autoship"])),
-                                              "ci95": ci(d["logistic_regression"] - d["rule_no_autoship"])},
-            "paired_diff_logreg_minus_random": {"mean": float(np.mean(d["logistic_regression"] - d["random"])),
-                                                "ci95": ci(d["logistic_regression"] - d["random"])},
-            "paired_diff_rule_minus_random": {"mean": float(np.mean(d["rule_no_autoship"] - d["random"])),
-                                              "ci95": ci(d["rule_no_autoship"] - d["random"])},
+            "paired_diff_logreg_minus_rule": diff("logistic_regression", "rule_no_autoship"),
+            "paired_diff_logreg_minus_random": diff("logistic_regression", "random"),
+            "paired_diff_rule_minus_random": diff("rule_no_autoship", "random"),
         }
     return res
 
@@ -72,9 +88,9 @@ def run():
     res = evaluate(yte, scores)
     res["n_test"] = int(len(yte))
     res["test_churn_rate"] = float(yte.mean())
-    rule_ties = all(res[b]["paired_diff_logreg_minus_rule"]["ci95"][0] <= 0 <= res[b]["paired_diff_logreg_minus_rule"]["ci95"][1]
-                    for b in ("top_10pct", "top_20pct"))
-    res["rule_ties_model_at_both_budgets"] = bool(rule_ties)
+    ex = lambda b, k: res[b][k]["ci95"][0] <= 0 <= res[b][k]["ci95"][1]
+    res["rule_ties_model_at_both_budgets"] = bool(all(ex(b, "paired_diff_logreg_minus_rule") for b in ("top_10pct", "top_20pct")))
+    res["rule_beats_random_at_both_budgets"] = bool(all(res[b]["paired_diff_rule_minus_random"]["ci95"][0] > 0 for b in ("top_10pct", "top_20pct")))
     with open(config.result("decision_results.json"), "w") as fh:
         json.dump(res, fh, indent=2)
     plot(res)
@@ -97,12 +113,12 @@ def plot(res):
                       capsize=3)
     ax[0].set_xticks([0, 1])
     ax[0].set_xticklabels(["Call top 10%", "Call top 20%"])
-    ax[0].set(ylabel="Churners reached per 100 calls", title="Outreach policies at a fixed budget (test cohorts)")
+    ax[0].set(ylabel="Churners reached per 100 calls", title="Outreach policies, fixed budget (synthetic)")
     ax[0].legend(fontsize=8)
     wp = os.path.join(config.RESULTS, "window_results.json")
     if os.path.exists(wp):
         w_ = json.load(open(wp))
-        labs = {"B_3m_matched_cohorts": "3-month\nfeatures", "C_6m_matched_cohorts": "6-month\nfeatures"}
+        labs = {"B_3m_same_join_cohorts": "3-month\nfeatures", "C_6m_same_join_cohorts": "6-month\nfeatures"}
         for j, (k, lab) in enumerate(labs.items()):
             for i, mdl in enumerate(["rule_no_autoship", "logistic_regression", "gradient_boosting"]):
                 v = w_[k][mdl]
@@ -112,7 +128,7 @@ def plot(res):
         ax[1].axhline(0.5, color="black", ls=":", lw=1)
         ax[1].set_xticks([0, 1])
         ax[1].set_xticklabels(list(labs.values()))
-        ax[1].set(ylim=(0.4, 0.8), ylabel="ROC-AUC (95% CI)", title="Does a longer window help? (same cohorts)")
+        ax[1].set(ylim=(0.4, 0.8), ylabel="ROC-AUC (95% CI)", title="Longer window? same join cohorts 9-11 (synthetic)")
         ax[1].legend(fontsize=8)
     plt.tight_layout()
     plt.savefig(os.path.join(d, "decision_value.png"), dpi=130)

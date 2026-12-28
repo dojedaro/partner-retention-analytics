@@ -3,7 +3,7 @@ import numpy as np
 import pandas as pd
 
 SNAP = 3            # features use tenure months 1..3
-HORIZON = (3, 5)    # label: last active month in 3..5, i.e. inactive during months 4..6
+HORIZON = (3, 5)    # label: last active month in 3..5, i.e. quits within the next 3 months
 MAX_JOIN = 17       # later joiners have not been observed for 6 months
 
 BEHAVIOUR = ["autoship_m3", "seminars_per_month", "training_modules_m3", "team_size_m3"]

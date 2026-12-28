@@ -189,15 +189,27 @@ def test_templates_have_six_themes_and_are_deterministic():
 
 
 def test_no_real_company_names_in_repository():
+    """Scans text files for 1- and 2-word sequences whose SHA-256 (lowercased, letters and digits only) is on a
+    blocklist. The blocklist stores hashes only, so no name appears in the repository."""
+    import hashlib
+    blocked = {
+        "690b341416ce8731e497286ed094e0f031aacadac92632ef407a8c50b41a054f",
+        "4b4b835fab6f1101006bfec1e67c301beb7b9bad4779d9b996bf2051b9cd23f1",
+        "83821188faa547834fda4e6e97caa2d38eb7da76eb6464851eaf588c05a5621c",
+        "1b360937648dd4bf96950488fca5e24d105d4788343429de1ef70f856070a375",
+        "7c686116d63d2110a245eb21b2af781be847b017bb6b03b220c0839e3cf1f8e4",
+    }
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    banned = []  # name check moved to a hashed blocklist (see later commit)
     for dp, dn, fn in os.walk(root):
         dn[:] = [d for d in dn if d not in {".git", "__pycache__", ".pytest_cache", "data_dev", "results_dev"}]
         for f in fn:
             if f.endswith((".py", ".md", ".yml", ".csv", ".json", ".txt")):
-                txt = open(os.path.join(dp, f), encoding="utf-8", errors="ignore").read()
-                for b in banned:
-                    assert not b.search(txt), (f, b.pattern)
+                txt = open(os.path.join(dp, f), encoding="utf-8", errors="ignore").read().lower()
+                words = re.findall(r"[a-z0-9]+", txt)
+                grams = set(words) | {" ".join(words[i:i + 2]) for i in range(len(words) - 1)} \
+                    | {"".join(words[i:i + 2]) for i in range(len(words) - 1)}
+                for g in grams:
+                    assert hashlib.sha256(g.encode()).hexdigest() not in blocked, f
 
 
 # ---------------- round 2 ----------------

@@ -1,7 +1,9 @@
 """Top-performer (TP) profile and a simple explainable model.
 
-TP = top 10% of partners by mean monthly personal volume over tenure months 4..12, among partners
-who were still active at month 12 (survivors; stated limitation). Predictors use tenure months 1..3 only.
+TP = partners whose mean monthly personal volume over tenure months 4..12 is at or above the 90th percentile
+of the TRAIN cohorts (join month <= 5), among partners still active at month 12 (survivors; stated limitation).
+Predictors use tenure months 1..3 only. The evaluation is a COHORT HOLDOUT (train join <= 5, test join >= 8),
+not a forward-in-time test: outcome windows of train and test cohorts overlap in calendar time.
 """
 import json
 
@@ -34,7 +36,8 @@ def build(p, m):
     surv = m[m.tenure == 12].partner_id
     outcome = mm.groupby("partner_id").pv.mean().rename("pv_mean_m4_12")
     f = f[f.partner_id.isin(surv)].merge(outcome, on="partner_id").reset_index(drop=True)
-    cut = f.pv_mean_m4_12.quantile(1 - TP_FRAC)
+    # the cutoff is set on the TRAIN cohorts only and then applied to everyone (no test information in the label rule)
+    cut = f.loc[f.join_month <= TRAIN_MAX_JOIN, "pv_mean_m4_12"].quantile(1 - TP_FRAC)
     f["is_tp"] = (f.pv_mean_m4_12 >= cut).astype(int)
     return f
 
@@ -112,9 +115,9 @@ def run():
         "controls_or_ci_excludes_one_in_model": [o["feature"] for o in orr
                                                  if not o["planted_driver"] and (o["ci_low"] > 1 or o["ci_high"] < 1)],
     }
-    out = {"definition": "TP = top 10% by mean PV in tenure months 4-12, survivors to month 12",
+    out = {"definition": "TP = mean PV in tenure months 4-12 at or above the train-cohort 90th percentile, survivors to month 12; cohort holdout, not forward-in-time",
            "n": int(len(f)), "n_tp": int(f.is_tp.sum()),
-           "split": {"train": f"join_month <= {TRAIN_MAX_JOIN}", "test": f"join_month >= {TEST_MIN_JOIN}",
+           "split": {"type": "cohort holdout (not forward-in-time)", "train": f"join_month <= {TRAIN_MAX_JOIN}", "test": f"join_month >= {TEST_MIN_JOIN}",
                      "n_train": int(tr.sum()), "n_test": int(te.sum()),
                      "test_tp_rate": float(yte.mean())},
            "profile": prof.round(4).to_dict(orient="records"), "metrics": metrics,
@@ -136,8 +139,8 @@ def plot(prof):
     ax.errorbar(d.cohens_d, np.arange(len(d)), xerr=[d.cohens_d - d.ci_low, d.ci_high - d.cohens_d],
                 fmt="none", ecolor="black", capsize=3, lw=1)
     ax.axvline(0, color="black", lw=0.8)
-    ax.set(title="Top performers vs others (months 1-3): effect size, 95% bootstrap CI",
-           xlabel="Cohen's d (red = planted driver; grey = planted irrelevant or early sales)")
+    ax.set(title="Top performers vs others, months 1-3 (synthetic)",
+           xlabel="Cohen's d, 95% bootstrap CI (red = planted driver)")
     plt.tight_layout()
     plt.savefig(os.path.join("docs" if config.RESULTS == "results" else config.RESULTS, "tp_profile.png"), dpi=130)
     plt.close()

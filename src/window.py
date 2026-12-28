@@ -1,11 +1,15 @@
 """Round 2, question 2: does a longer behaviour window help?
 
 Setups (all use the same models and scorer as src/churn.py):
-  A  3-month features, label = last active month in 3..5, original split (train cohorts 0-8, test 12-17)
-  B  3-month features, same label, matched cohorts (train 0-5, gap 6-8, test 9-14)
-  C  6-month features, label = last active month in 6..8 (inactive months 7-9), matched cohorts
+  A  3-month features, label = last active month in 3..5 (quits within the next 3 months), round-1 split
+     (train cohorts 0-8, test 12-17)
+  B  3-month features, same label, train join cohorts 0-5, gap 6-8, test join cohorts 9-11
+  C  6-month features, label = last active month in 6..8 (quits within the next 3 months), same join cohorts
+     as B (train 0-5, test 9-11). 6-month features need 9 observed months, so cohorts 9-11 are the latest
+     that fit; B is restricted to the same test cohorts.
 Train labels are known before the first test snapshot in every setup (asserted in code).
-Note: B and C differ in label window and in how much history is used; churn base rates differ.
+Note: B and C share join cohorts but not populations (C needs partners active at month 6) or label windows,
+so base rates differ.
 """
 import json
 
@@ -19,8 +23,8 @@ from src.features import CATEGORICAL, NUMERIC, snapshot_features
 
 SETUPS = {
     "A_3m_original_split": dict(snap=3, train_max=8, test_min=12, test_max=17),
-    "B_3m_matched_cohorts": dict(snap=3, train_max=5, test_min=9, test_max=14),
-    "C_6m_matched_cohorts": dict(snap=6, train_max=5, test_min=9, test_max=14),
+    "B_3m_same_join_cohorts": dict(snap=3, train_max=5, test_min=9, test_max=11),
+    "C_6m_same_join_cohorts": dict(snap=6, train_max=5, test_min=9, test_max=11),
 }
 
 
