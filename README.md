@@ -12,7 +12,7 @@ The scenario: a direct-selling health-products company wants to understand why p
 ## Data and planted effects
 5,000 partners, 24 months (Jan 2023 to Dec 2024), plus 600 seminar texts. Churn and top-performer drivers, irrelevant features and the planted dirt are listed in [`data/README.md`](data/README.md). The analysis is checked against them.
 
-Cleaning (`src/clean.py`, counts in `results/cleaning_log.json`): 100 duplicate partners and 665 duplicate monthly rows removed, 447 region and 574 rank codes normalised, 172 date formats fixed, 173 negative and 130 out-of-range sales values blanked and repaired, 3,500 missing monthly values filled using past months of the same partner only, 20 blank or duplicate texts dropped.
+Cleaning (`src/clean.py`, counts in `results/cleaning_log.json`): 100 duplicate partners and 665 duplicate monthly rows removed, 447 region and 574 rank codes normalised, 172 date formats fixed, 173 negative and 130 out-of-range sales values blanked and repaired, about 4,500 missing monthly values filled using past months of the same partner only, 20 blank or duplicate texts dropped.
 
 ## Method
 - **Features** (`src/features.py`): only tenure months 1 to 3 (auto-ship, seminars per month, training modules, team size, sales level and trend, plus irrelevant columns and a pure-noise control).
@@ -97,7 +97,7 @@ Set `PRA_DATA` and `PRA_RESULTS` to write to other folders (used for the dev run
 ## Evaluation discipline
 - Seminar templates were committed before any NLP code, and fitting uses text only; labels are read after topics are fixed.
 - Pipeline code was frozen in a commit before the final run. The code was debugged on a different seed (7). Results in `results/` are the first run on seed 42, unchanged.
-- One slip, disclosed: after the freeze logic but before the freeze commit, I ran the top-performer and NLP modules on seed 42 by mistake and saw the output. The code was not changed afterwards, and the files were deleted and regenerated in the final run.
+- One slip, disclosed: before the freeze commit, I ran the top-performer and NLP modules on seed 42 by mistake and saw the output. The code was not changed afterwards, and the files were deleted and regenerated in the final run.
 - `src/memo_numbers.py` was added after the freeze; it only computes descriptive rates.
 
 ## Limitations
