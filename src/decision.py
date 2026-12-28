@@ -14,6 +14,7 @@ import numpy as np
 import pandas as pd
 
 from src import config
+from src.labels import model as nice_model
 from src.churn import SEED, build_dataset, load, make_models, time_split
 from src.features import CATEGORICAL, NUMERIC
 
@@ -108,7 +109,7 @@ def plot(res):
     for j, b in enumerate(("top_10pct", "top_20pct")):
         for i, k in enumerate(names):
             v = res[b]["policies"][k]
-            ax[0].bar(j + (i - 1) * w, v["churners_per_100_calls"], w, color=cols[i], label=k if j == 0 else None,
+            ax[0].bar(j + (i - 1) * w, v["churners_per_100_calls"], w, color=cols[i], label=nice_model(k) if j == 0 else None,
                       yerr=[[v["churners_per_100_calls"] - v["ci95"][0]], [v["ci95"][1] - v["churners_per_100_calls"]]],
                       capsize=3)
     ax[0].set_xticks([0, 1])
@@ -123,7 +124,7 @@ def plot(res):
             for i, mdl in enumerate(["rule_no_autoship", "logistic_regression", "gradient_boosting"]):
                 v = w_[k][mdl]
                 ax[1].bar(j + (i - 1) * 0.25, v["roc_auc"], 0.25, color=["#d1495b", "#1b6ca8", "#2a9d8f"][i],
-                          label=mdl if j == 0 else None,
+                          label=nice_model(mdl) if j == 0 else None,
                           yerr=[[v["roc_auc"] - v["roc_auc_ci95"][0]], [v["roc_auc_ci95"][1] - v["roc_auc"]]], capsize=3)
         ax[1].axhline(0.5, color="black", ls=":", lw=1)
         ax[1].set_xticks([0, 1])

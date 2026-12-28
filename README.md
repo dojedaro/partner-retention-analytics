@@ -14,7 +14,7 @@ Synthetic-data case study (5,000 simulated partners; effects planted and documen
 | Does a 6-month behaviour window help? (ROC-AUC, logistic regression) | 0.584 (0.508-0.669) | 3-month features, same join cohorts: 0.575 (0.517-0.640) |
 | Independent harder texts, unsupervised topics (best-match accuracy) | 0.367 | Random 0.223; K-means 0.308; supervised 0.747 |
 
-![Dashboard, Retention tab](docs/dashboard_retention.png)
+![Dashboard, Top Performers tab](docs/dashboard_top_performers.png)
 
 ## 1. What top performers do early
 Top performer (TP) = mean monthly sales in tenure months 4-12 at or above the 90th percentile of the training cohorts, among partners still active at month 12 (1,625 partners, 157 TP). Features use tenure months 1-3 only. The evaluation is a cohort holdout (train join cohorts 0-5, test cohorts 8 and later, 625 partners), not forward-in-time.
@@ -50,6 +50,8 @@ Odds ratio per +1 SD (behaviours model): team size 2.51 (2.06-3.21), training 1.
 79% of partners had not adopted auto-ship by month 3. The link is associational (more engaged partners adopt auto-ship in the simulation, and the planted effect on quitting is +0.9 log-odds); a pilot with a control group would be needed to size a real effect.
 
 ![Retention overview](docs/retention_overview.png)
+
+![Dashboard, Retention tab](docs/dashboard_retention.png)
 
 ## 3. Seminar themes and quitting
 589 usable synthetic seminar texts, TF-IDF + NMF with 6 topics (fixed in advance). Quits per 100 partner-months by topic, with the rate ratio against all other partners (95% bootstrap CI). Topic names are the best-matching hidden theme, shown for display only.

@@ -10,6 +10,7 @@ import streamlit as st
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from src.figures import retention_curves  # noqa: E402
+from src.labels import feature as nice_feature, model as nice_model  # noqa: E402
 
 R = os.path.join(ROOT, "results")
 D = os.path.join(ROOT, "data", "processed")
@@ -44,7 +45,11 @@ churn = json.load(open(os.path.join(R, "churn_results.json")))
 tp = json.load(open(os.path.join(R, "tp_results.json")))
 nl = json.load(open(os.path.join(R, "nlp_results.json")))
 
-t1, t2, t3 = st.tabs(["Retention", "Top Performers", "Seminar Voice"])
+# Top Performers leads (the strongest result). PRA_TAB_ORDER=retention only serves to screenshot the other tab.
+if os.environ.get("PRA_TAB_ORDER") == "retention":
+    t1, t2, t3 = st.tabs(["Retention", "Top Performers", "Seminar Voice"])
+else:
+    t2, t1, t3 = st.tabs(["Top Performers", "Retention", "Seminar Voice"])
 
 with t1:
     st.subheader("3-month churn prediction (train on early cohorts, test on later cohorts)")
@@ -54,9 +59,12 @@ with t1:
     c[1].metric("Test churn rate", f"{sp['test_churn_rate']:.1%}")
     c[2].metric("Best ROC-AUC (test)", f"{max(v['roc_auc'] for v in churn['metrics'].values()):.3f}")
     keep = ["roc_auc", "pr_auc", "precision_at_top10pct", "recall_at_top10pct", "lift_at_top10pct", "brier"]
-    rows = [{"model": k, **{kk: round(v[kk], 3) for kk in keep}} for k, v in churn["metrics"].items()]
-    show(pd.DataFrame(rows))
-    st.caption("For the rule, top-10% figures are an average over random draws from the 78% of partners it flags.")
+    rows = [{"model": nice_model(k), **{kk: round(v[kk], 3) for kk in keep}} for k, v in churn["metrics"].items()]
+    df_m = pd.DataFrame(rows).astype({"brier": object})
+    df_m.loc[df_m.model == nice_model("rule_no_autoship"), "brier"] = "n/a"
+    show(df_m)
+    st.caption("Brier score is n/a for the rule (a 0/1 flag is not a probability). For the rule, top-10% figures are an "
+               "average over random draws from the 78% of partners it flags.")
     dec_path = os.path.join(R, "decision_results.json")
     if os.path.exists(dec_path):
         dec = json.load(open(dec_path))
@@ -64,7 +72,7 @@ with t1:
         drows = []
         for b, lab in (("top_10pct", "Call top 10%"), ("top_20pct", "Call top 20%")):
             for k, v in dec[b]["policies"].items():
-                drows.append({"Budget": lab, "Policy": k.replace("_", " "),
+                drows.append({"Budget": lab, "Policy": nice_model(k),
                               "Churners per 100 calls": round(v["churners_per_100_calls"], 1),
                               "CI low": round(v["ci95"][0], 1), "CI high": round(v["ci95"][1], 1)})
         st.dataframe(pd.DataFrame(drows), hide_index=True, width="stretch")
@@ -91,14 +99,20 @@ with t2:
     st.subheader("Top performers (TP) vs everyone else, first 3 months of tenure")
     st.write(tp["definition"])
     prof = pd.DataFrame(tp["profile"]).drop(columns=["ci_excludes_zero", "planted_driver"])
+    prof["feature"] = prof.feature.map(nice_feature)
     show(prof.round(3))
     img = os.path.join(ROOT, "docs", "tp_profile.png")
     if os.path.exists(img):
         st.image(img)
     st.markdown("**Explainable model (logistic regression), odds ratio per +1 SD**")
-    show(pd.DataFrame(tp["odds_ratios_behaviours_model"]).drop(columns=["planted_driver"]).round(3))
+    orr = pd.DataFrame(tp["odds_ratios_behaviours_model"]).drop(columns=["planted_driver"])
+    orr["feature"] = orr.feature.map(nice_feature)
+    show(orr.round(3))
     st.markdown("**Test metrics vs baselines**")
     mt = pd.DataFrame(tp["metrics"]).T.round(3).reset_index().rename(columns={"index": "model"})
+    mt["model"] = mt.model.map(nice_model)
+    mt = mt.rename(columns={"roc_auc": "ROC-AUC", "pr_auc": "PR-AUC", "precision_at_top10pct": "Precision, top 10%",
+                            "recall_at_top10pct": "Recall, top 10%", "lift_at_top10pct": "Lift, top 10%"})
     show(mt)
 
 with t3:

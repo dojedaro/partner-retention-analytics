@@ -17,6 +17,7 @@ from sklearn.metrics import average_precision_score, roc_auc_score
 from sklearn.preprocessing import StandardScaler
 
 from src import config
+from src.labels import feature as nice_feature
 from src.churn import top_k_metrics
 from src.features import snapshot_features
 
@@ -135,7 +136,7 @@ def plot(prof):
     d = prof.sort_values("cohens_d")
     fig, ax = plt.subplots(figsize=(7, 4))
     colors = ["#d1495b" if x else "#8d99ae" for x in d.planted_driver]
-    ax.barh(d.feature, d.cohens_d, color=colors)
+    ax.barh([nice_feature(f_) for f_ in d.feature], d.cohens_d, color=colors)
     ax.errorbar(d.cohens_d, np.arange(len(d)), xerr=[d.cohens_d - d.ci_low, d.ci_high - d.cohens_d],
                 fmt="none", ecolor="black", capsize=3, lw=1)
     ax.axvline(0, color="black", lw=0.8)
