@@ -1,0 +1,33 @@
+{
+  "partners_duplicates_removed": 100,
+  "partners_join_dates_reformatted": 172,
+  "partners_region_codes_normalised": 447,
+  "partners_rank_codes_normalised": 574,
+  "partners_unmapped_region_or_rank": 0,
+  "partners_sponsor_depth_missing_filled_median": 93,
+  "monthly_duplicates_removed": 665,
+  "monthly_autoship_codes_normalised": 17058,
+  "monthly_pv_negative_set_missing": 173,
+  "monthly_pv_above_range_set_missing": 130,
+  "monthly_missing_before": {
+    "pv": 1207,
+    "autoship": 884,
+    "seminars": 926,
+    "training_modules": 837,
+    "team_size": 649
+  },
+  "monthly_missing_after": {
+    "pv": 0,
+    "autoship": 0,
+    "seminars": 0,
+    "training_modules": 0,
+    "team_size": 0
+  },
+  "texts_duplicates_removed": 9,
+  "texts_blank_removed": 11,
+  "rows_after": {
+    "partners": 5000,
+    "monthly": 44360,
+    "texts": 589
+  }
+}

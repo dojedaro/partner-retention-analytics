@@ -1,0 +1,312 @@
+{
+  "n_texts": 589,
+  "k_topics": 6,
+  "topic_scores": {
+    "ari": 1.0,
+    "nmi": 1.0000000000000002,
+    "best_match_accuracy": 1.0
+  },
+  "random_baseline": {
+    "ari_mean": -4.18162355336241e-05,
+    "ari_p95": 0.004383855281145497,
+    "best_match_accuracy_mean": 0.21072495755517825,
+    "best_match_accuracy_p95": 0.22410865874363328
+  },
+  "kmeans_tfidf_baseline": {
+    "ari": 1.0,
+    "nmi": 1.0,
+    "best_match_accuracy": 1.0
+  },
+  "majority_theme_share": 0.18166383701188454,
+  "ari_sensitivity_to_k": {
+    "4": 0.6810274041244908,
+    "5": 0.8357904894836332,
+    "6": 1.0,
+    "7": 0.9059378667327781,
+    "8": 0.8072184447270045
+  },
+  "topic_top_words": {
+    "topic_0": [
+      "pressure",
+      "new",
+      "feel",
+      "members",
+      "sign",
+      "sign new",
+      "new members",
+      "members month"
+    ],
+    "topic_1": [
+      "hit",
+      "hit sales",
+      "steadily",
+      "growing steadily",
+      "sales goal",
+      "sales",
+      "goal",
+      "goal months"
+    ],
+    "topic_2": [
+      "community",
+      "team chat",
+      "supportive community",
+      "supportive",
+      "chat",
+      "checks week",
+      "chat makes",
+      "checks"
+    ],
+    "topic_3": [
+      "ingredients",
+      "product",
+      "products",
+      "ingredients dosage",
+      "supplement",
+      "supplement clearly",
+      "main supplement",
+      "main"
+    ],
+    "topic_4": [
+      "income",
+      "match",
+      "claims",
+      "claims opening",
+      "opening presentation",
+      "presentation match",
+      "opening",
+      "match actually"
+    ],
+    "topic_5": [
+      "late",
+      "venue",
+      "venue hard",
+      "ticket",
+      "registration desk",
+      "reach",
+      "record ticket",
+      "registration"
+    ]
+  },
+  "topic_to_best_matching_theme": {
+    "topic_0": "recruiting_pressure",
+    "topic_1": "success_stories",
+    "topic_2": "community_mentoring",
+    "topic_3": "product_knowledge",
+    "topic_4": "income_worries",
+    "topic_5": "logistics_complaints"
+  },
+  "confusion_rows_topic_cols_theme": {
+    "themes": [
+      "community_mentoring",
+      "income_worries",
+      "logistics_complaints",
+      "product_knowledge",
+      "recruiting_pressure",
+      "success_stories"
+    ],
+    "matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        95,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        0,
+        107
+      ],
+      [
+        96,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        103,
+        0,
+        0
+      ],
+      [
+        0,
+        96,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        92,
+        0,
+        0,
+        0
+      ]
+    ]
+  },
+  "churn_by_topic": [
+    {
+      "group": "topic_0",
+      "n_partners": 95,
+      "quits": 60,
+      "partner_months": 617,
+      "quits_per_100_partner_months": 9.7245,
+      "rate_ratio_vs_rest": 2.0641,
+      "rr_ci_low": 1.5532,
+      "rr_ci_high": 2.7729,
+      "top_words": "pressure, new, feel, members, sign, sign new",
+      "best_match_theme": "recruiting_pressure"
+    },
+    {
+      "group": "topic_1",
+      "n_partners": 107,
+      "quits": 31,
+      "partner_months": 1062,
+      "quits_per_100_partner_months": 2.919,
+      "rate_ratio_vs_rest": 0.4867,
+      "rr_ci_low": 0.3239,
+      "rr_ci_high": 0.7253,
+      "top_words": "hit, hit sales, steadily, growing steadily, sales goal, sales",
+      "best_match_theme": "success_stories"
+    },
+    {
+      "group": "topic_2",
+      "n_partners": 96,
+      "quits": 29,
+      "partner_months": 1082,
+      "quits_per_100_partner_months": 2.6802,
+      "rate_ratio_vs_rest": 0.4408,
+      "rr_ci_low": 0.2785,
+      "rr_ci_high": 0.6611,
+      "top_words": "community, team chat, supportive community, supportive, chat, checks week",
+      "best_match_theme": "community_mentoring"
+    },
+    {
+      "group": "topic_3",
+      "n_partners": 103,
+      "quits": 37,
+      "partner_months": 908,
+      "quits_per_100_partner_months": 4.0749,
+      "rate_ratio_vs_rest": 0.725,
+      "rr_ci_low": 0.4777,
+      "rr_ci_high": 1.0351,
+      "top_words": "ingredients, product, products, ingredients dosage, supplement, supplement clearly",
+      "best_match_theme": "product_knowledge"
+    },
+    {
+      "group": "topic_4",
+      "n_partners": 96,
+      "quits": 66,
+      "partner_months": 554,
+      "quits_per_100_partner_months": 11.9134,
+      "rate_ratio_vs_rest": 2.6432,
+      "rr_ci_low": 1.9078,
+      "rr_ci_high": 3.6617,
+      "top_words": "income, match, claims, claims opening, opening presentation, presentation match",
+      "best_match_theme": "income_worries"
+    },
+    {
+      "group": "topic_5",
+      "n_partners": 92,
+      "quits": 41,
+      "partner_months": 724,
+      "quits_per_100_partner_months": 5.663,
+      "rate_ratio_vs_rest": 1.0724,
+      "rr_ci_low": 0.7205,
+      "rr_ci_high": 1.585,
+      "top_words": "late, venue, venue hard, ticket, registration desk, reach",
+      "best_match_theme": "logistics_complaints"
+    }
+  ],
+  "churn_by_true_theme_reference": [
+    {
+      "group": "community_mentoring",
+      "n_partners": 96,
+      "quits": 29,
+      "partner_months": 1082,
+      "quits_per_100_partner_months": 2.6802,
+      "rate_ratio_vs_rest": 0.4408,
+      "rr_ci_low": 0.2771,
+      "rr_ci_high": 0.6406
+    },
+    {
+      "group": "income_worries",
+      "n_partners": 96,
+      "quits": 66,
+      "partner_months": 554,
+      "quits_per_100_partner_months": 11.9134,
+      "rate_ratio_vs_rest": 2.6432,
+      "rr_ci_low": 1.9082,
+      "rr_ci_high": 3.7923
+    },
+    {
+      "group": "logistics_complaints",
+      "n_partners": 92,
+      "quits": 41,
+      "partner_months": 724,
+      "quits_per_100_partner_months": 5.663,
+      "rate_ratio_vs_rest": 1.0724,
+      "rr_ci_low": 0.7351,
+      "rr_ci_high": 1.5877
+    },
+    {
+      "group": "product_knowledge",
+      "n_partners": 103,
+      "quits": 37,
+      "partner_months": 908,
+      "quits_per_100_partner_months": 4.0749,
+      "rate_ratio_vs_rest": 0.725,
+      "rr_ci_low": 0.4777,
+      "rr_ci_high": 1.0351
+    },
+    {
+      "group": "recruiting_pressure",
+      "n_partners": 95,
+      "quits": 60,
+      "partner_months": 617,
+      "quits_per_100_partner_months": 9.7245,
+      "rate_ratio_vs_rest": 2.0641,
+      "rr_ci_low": 1.5192,
+      "rr_ci_high": 2.8713
+    },
+    {
+      "group": "success_stories",
+      "n_partners": 107,
+      "quits": 31,
+      "partner_months": 1062,
+      "quits_per_100_partner_months": 2.919,
+      "rate_ratio_vs_rest": 0.4867,
+      "rr_ci_low": 0.3247,
+      "rr_ci_high": 0.7164
+    }
+  ],
+  "sentiment_vs_quit": {
+    "mean_sentiment_quit": -0.10110979982348764,
+    "mean_sentiment_stay": 0.1376235754007952,
+    "n_quit": 264,
+    "n_stay": 325
+  },
+  "sentiment_by_theme": {
+    "community_mentoring": 0.583,
+    "income_worries": -0.232,
+    "logistics_complaints": -0.532,
+    "product_knowledge": 0.193,
+    "recruiting_pressure": -0.43,
+    "success_stories": 0.507
+  },
+  "planted_theme_effects_visible_in_true_themes": {
+    "income_worries_and_recruiting_pressure_above_average": true,
+    "community_mentoring_below_average": true
+  }
+}

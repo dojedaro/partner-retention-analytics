@@ -1,0 +1,50 @@
+{
+  "n_eligible": 3268,
+  "overall_3m_churn": 0.17350061199510403,
+  "churn_by_autoship": [
+    {
+      "autoship_m3": 0,
+      "mean": 0.1946,
+      "size": 2580
+    },
+    {
+      "autoship_m3": 1,
+      "mean": 0.0945,
+      "size": 688
+    }
+  ],
+  "churn_by_seminars": [
+    {
+      "sem_group": "none",
+      "mean": 0.1886,
+      "size": 896
+    },
+    {
+      "sem_group": "up_to_1_per_month",
+      "mean": 0.1725,
+      "size": 2064
+    },
+    {
+      "sem_group": "more_than_1",
+      "mean": 0.1364,
+      "size": 308
+    }
+  ],
+  "churn_by_training": [
+    {
+      "train_group": "3_plus_modules",
+      "mean": 0.0864,
+      "size": 81
+    },
+    {
+      "train_group": "under_3_modules",
+      "mean": 0.1757,
+      "size": 3187
+    }
+  ],
+  "retention_month_12_by_autoship_m3": {
+    "autoship": 0.8168,
+    "no_autoship": 0.6571
+  },
+  "share_without_autoship_m3": 0.7894736842105263
+}

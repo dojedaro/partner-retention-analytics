@@ -1,0 +1,272 @@
+partners 5100 rows, monthly 45025 rows, texts 609 rows -> data\raw
+{
+  "partners_duplicates_removed": 100,
+  "partners_join_dates_reformatted": 172,
+  "partners_region_codes_normalised": 447,
+  "partners_rank_codes_normalised": 574,
+  "partners_unmapped_region_or_rank": 0,
+  "partners_sponsor_depth_missing_filled_median": 93,
+  "monthly_duplicates_removed": 665,
+  "monthly_autoship_codes_normalised": 17058,
+  "monthly_pv_negative_set_missing": 173,
+  "monthly_pv_above_range_set_missing": 130,
+  "monthly_missing_before": {
+    "pv": 1207,
+    "autoship": 884,
+    "seminars": 926,
+    "training_modules": 837,
+    "team_size": 649
+  },
+  "monthly_missing_after": {
+    "pv": 0,
+    "autoship": 0,
+    "seminars": 0,
+    "training_modules": 0,
+    "team_size": 0
+  },
+  "texts_duplicates_removed": 9,
+  "texts_blank_removed": 11,
+  "rows_after": {
+    "partners": 5000,
+    "monthly": 44360,
+    "texts": 589
+  }
+}
+{
+  "split": {
+    "train_cohorts": "join_month <= 8",
+    "gap": "join_month 9..11 dropped",
+    "test_cohorts": "join_month 12..17",
+    "n_train": 1603,
+    "n_test": 1120,
+    "train_churn_rate": 0.1572052401746725,
+    "test_churn_rate": 0.18928571428571428
+  },
+  "metrics": {
+    "majority_baseline": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.18928571428571428,
+      "precision_at_top10pct": 0.1902232142857143,
+      "recall_at_top10pct": 0.10049528301886793,
+      "lift_at_top10pct": 1.0049528301886792,
+      "brier": 0.15448578947225042
+    },
+    "rule_no_autoship": {
+      "roc_auc": 0.5678455656221428,
+      "pr_auc": 0.21305728537348578,
+      "precision_at_top10pct": 0.21919642857142857,
+      "recall_at_top10pct": 0.11580188679245283,
+      "lift_at_top10pct": 1.1580188679245282,
+      "brier": 0.6303571428571428,
+      "flagged_share": 0.7767857142857143,
+      "precision_of_flagged_group": 0.2160919540229885,
+      "recall_of_flagged_group": 0.8867924528301887
+    },
+    "logistic_regression": {
+      "roc_auc": 0.5695910564375364,
+      "pr_auc": 0.21403108927818743,
+      "precision_at_top10pct": 0.20535714285714285,
+      "recall_at_top10pct": 0.10849056603773585,
+      "lift_at_top10pct": 1.0849056603773586,
+      "brier": 0.1545015758565863,
+      "roc_auc_ci95": [
+        0.5302584062524642,
+        0.6099613980868464
+      ]
+    },
+    "gradient_boosting": {
+      "roc_auc": 0.5571700191172804,
+      "pr_auc": 0.22105387015850697,
+      "precision_at_top10pct": 0.21428571428571427,
+      "recall_at_top10pct": 0.11320754716981132,
+      "lift_at_top10pct": 1.1320754716981132,
+      "brier": 0.15565166637062522,
+      "roc_auc_ci95": [
+        0.5171271854065171,
+        0.5954169472968935
+      ]
+    }
+  },
+  "recovery": {
+    "logistic_regression": {
+      "top5_features": [
+        "autoship_m3",
+        "team_size_m3",
+        "seminars_per_month",
+        "pv_last_change",
+        "training_modules_m3"
+      ],
+      "planted_drivers_in_top5": [
+        "autoship_m3",
+        "seminars_per_month",
+        "training_modules_m3",
+        "team_size_m3",
+        "pv_last_change"
+      ],
+      "n_planted_in_top5": 5,
+      "max_irrelevant_auc_drop": -0.001670684066162381,
+      "irrelevant_ranks": {
+        "age_band": 6,
+        "sponsor_depth": 7,
+        "region": 8,
+        "random_noise": 9,
+        "signup_channel": 11
+      }
+    },
+    "gradient_boosting": {
+      "top5_features": [
+        "autoship_m3",
+        "team_size_m3",
+        "seminars_per_month",
+        "pv_log_trend",
+        "random_noise"
+      ],
+      "planted_drivers_in_top5": [
+        "autoship_m3",
+        "seminars_per_month",
+        "team_size_m3"
+      ],
+      "n_planted_in_top5": 3,
+      "max_irrelevant_auc_drop": 0.0004911790374865111,
+      "irrelevant_ranks": {
+        "random_noise": 5,
+        "region": 7,
+        "age_band": 8,
+        "signup_channel": 9,
+        "sponsor_depth": 12
+      }
+    },
+    "lr_sign_matches_planted": {
+      "autoship_m3": true,
+      "seminars_per_month": true,
+      "training_modules_m3": false,
+      "team_size_m3": true,
+      "pv_last_change": true
+    },
+    "lr_coefficients": {
+      "autoship_m3": -0.3944,
+      "seminars_per_month": -0.1898,
+      "training_modules_m3": 0.0523,
+      "team_size_m3": -0.3114,
+      "pv_mean_m1_3": 0.1283,
+      "pv_log_trend": 0.0535,
+      "pv_last_change": -0.0667,
+      "sponsor_depth": -0.08,
+      "random_noise": -0.0785
+    }
+  }
+}
+{
+  "n": 1625,
+  "n_tp": 163,
+  "split": {
+    "train": "join_month <= 5",
+    "test": "join_month >= 8",
+    "n_train": 743,
+    "n_test": 625,
+    "test_tp_rate": 0.1008
+  },
+  "metrics": {
+    "majority_baseline": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.1008,
+      "precision_at_top10pct": 0.10209677419354839,
+      "recall_at_top10pct": 0.10047619047619048,
+      "lift_at_top10pct": 1.0128648233486943
+    },
+    "rule_autoship": {
+      "roc_auc": 0.5818646557080721,
+      "pr_auc": 0.1243938135938136,
+      "precision_at_top10pct": 0.16411290322580646,
+      "recall_at_top10pct": 0.16150793650793652,
+      "lift_at_top10pct": 1.6281041986687148
+    },
+    "lr_behaviours": {
+      "roc_auc": 0.8264418460147998,
+      "pr_auc": 0.45254026493455013,
+      "precision_at_top10pct": 0.41935483870967744,
+      "recall_at_top10pct": 0.4126984126984127,
+      "lift_at_top10pct": 4.16026625704045
+    },
+    "lr_behaviours_plus_early_sales": {
+      "roc_auc": 0.9359713042987063,
+      "pr_auc": 0.7588591043739004,
+      "precision_at_top10pct": 0.6451612903225806,
+      "recall_at_top10pct": 0.6349206349206349,
+      "lift_at_top10pct": 6.400409626216078
+    }
+  },
+  "recovery": {
+    "planted_with_ci_excluding_zero_profile": 4,
+    "planted_total": 4,
+    "controls_with_ci_excluding_zero_profile": [],
+    "planted_or_ci_above_one_in_model": 4,
+    "controls_or_ci_excludes_one_in_model": []
+  }
+}
+               feature  tp_mean  other_mean  cohens_d  ci_low  ci_high  ci_excludes_zero  planted_driver
+0          autoship_m3    0.374       0.226     0.349   0.153    0.526              True            True
+1   seminars_per_month    0.753       0.509     0.497   0.308    0.691              True            True
+2  training_modules_m3    1.166       0.707     0.583   0.408    0.774              True            True
+3         team_size_m3    2.012       0.687     1.368   1.132    1.623              True            True
+4        sponsor_depth    3.221       3.486    -0.156  -0.312    0.013             False           False
+5         random_noise    0.003      -0.008     0.011  -0.159    0.187             False           False
+6         pv_mean_m1_3  213.117      79.636     2.686   2.435    2.950              True           False
+{
+  "n_texts": 589,
+  "topic_scores": {
+    "ari": 1.0,
+    "nmi": 1.0000000000000002,
+    "best_match_accuracy": 1.0
+  },
+  "random_baseline": {
+    "ari_mean": -4.18162355336241e-05,
+    "ari_p95": 0.004383855281145497,
+    "best_match_accuracy_mean": 0.21072495755517825,
+    "best_match_accuracy_p95": 0.22410865874363328
+  },
+  "kmeans_tfidf_baseline": {
+    "ari": 1.0,
+    "nmi": 1.0,
+    "best_match_accuracy": 1.0
+  },
+  "ari_sensitivity_to_k": {
+    "4": 0.6810274041244908,
+    "5": 0.8357904894836332,
+    "6": 1.0,
+    "7": 0.9059378667327781,
+    "8": 0.8072184447270045
+  },
+  "topic_to_best_matching_theme": {
+    "topic_0": "recruiting_pressure",
+    "topic_1": "success_stories",
+    "topic_2": "community_mentoring",
+    "topic_3": "product_knowledge",
+    "topic_4": "income_worries",
+    "topic_5": "logistics_complaints"
+  },
+  "sentiment_vs_quit": {
+    "mean_sentiment_quit": -0.10110979982348764,
+    "mean_sentiment_stay": 0.1376235754007952,
+    "n_quit": 264,
+    "n_stay": 325
+  },
+  "planted_theme_effects_visible_in_true_themes": {
+    "income_worries_and_recruiting_pressure_above_average": true,
+    "community_mentoring_below_average": true
+  }
+}
+     group  n_partners  quits  partner_months  quits_per_100_partner_months  rate_ratio_vs_rest  rr_ci_low  rr_ci_high                                                                           top_words      best_match_theme
+0  topic_0          95     60             617                         9.724               2.064      1.553       2.773                                        pressure, new, feel, members, sign, sign new   recruiting_pressure
+1  topic_1         107     31            1062                         2.919               0.487      0.324       0.725                       hit, hit sales, steadily, growing steadily, sales goal, sales       success_stories
+2  topic_2          96     29            1082                         2.680               0.441      0.279       0.661           community, team chat, supportive community, supportive, chat, checks week   community_mentoring
+3  topic_3         103     37             908                         4.075               0.725      0.478       1.035  ingredients, product, products, ingredients dosage, supplement, supplement clearly     product_knowledge
+4  topic_4          96     66             554                        11.913               2.643      1.908       3.662     income, match, claims, claims opening, opening presentation, presentation match        income_worries
+5  topic_5          92     41             724                         5.663               1.072      0.720       1.585                           late, venue, venue hard, ticket, registration desk, reach  logistics_complaints
+                  group  n_partners  quits  partner_months  quits_per_100_partner_months  rate_ratio_vs_rest  rr_ci_low  rr_ci_high
+0   community_mentoring          96     29            1082                         2.680               0.441      0.277       0.641
+1        income_worries          96     66             554                        11.913               2.643      1.908       3.792
+2  logistics_complaints          92     41             724                         5.663               1.072      0.735       1.588
+3     product_knowledge         103     37             908                         4.075               0.725      0.478       1.035
+4   recruiting_pressure          95     60             617                         9.724               2.064      1.519       2.871
+5       success_stories         107     31            1062                         2.919               0.487      0.325       0.716

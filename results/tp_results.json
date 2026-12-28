@@ -1,0 +1,165 @@
+{
+  "definition": "TP = top 10% by mean PV in tenure months 4-12, survivors to month 12",
+  "n": 1625,
+  "n_tp": 163,
+  "split": {
+    "train": "join_month <= 5",
+    "test": "join_month >= 8",
+    "n_train": 743,
+    "n_test": 625,
+    "test_tp_rate": 0.1008
+  },
+  "profile": [
+    {
+      "feature": "autoship_m3",
+      "tp_mean": 0.3742,
+      "other_mean": 0.2257,
+      "cohens_d": 0.3491,
+      "ci_low": 0.1534,
+      "ci_high": 0.5263,
+      "ci_excludes_zero": true,
+      "planted_driver": true
+    },
+    {
+      "feature": "seminars_per_month",
+      "tp_mean": 0.7526,
+      "other_mean": 0.5091,
+      "cohens_d": 0.4969,
+      "ci_low": 0.3085,
+      "ci_high": 0.6911,
+      "ci_excludes_zero": true,
+      "planted_driver": true
+    },
+    {
+      "feature": "training_modules_m3",
+      "tp_mean": 1.1656,
+      "other_mean": 0.7066,
+      "cohens_d": 0.5826,
+      "ci_low": 0.4082,
+      "ci_high": 0.7744,
+      "ci_excludes_zero": true,
+      "planted_driver": true
+    },
+    {
+      "feature": "team_size_m3",
+      "tp_mean": 2.0123,
+      "other_mean": 0.6874,
+      "cohens_d": 1.3681,
+      "ci_low": 1.1318,
+      "ci_high": 1.623,
+      "ci_excludes_zero": true,
+      "planted_driver": true
+    },
+    {
+      "feature": "sponsor_depth",
+      "tp_mean": 3.2209,
+      "other_mean": 3.4863,
+      "cohens_d": -0.156,
+      "ci_low": -0.3118,
+      "ci_high": 0.0135,
+      "ci_excludes_zero": false,
+      "planted_driver": false
+    },
+    {
+      "feature": "random_noise",
+      "tp_mean": 0.0026,
+      "other_mean": -0.0083,
+      "cohens_d": 0.0108,
+      "ci_low": -0.1595,
+      "ci_high": 0.1867,
+      "ci_excludes_zero": false,
+      "planted_driver": false
+    },
+    {
+      "feature": "pv_mean_m1_3",
+      "tp_mean": 213.1167,
+      "other_mean": 79.6358,
+      "cohens_d": 2.6864,
+      "ci_low": 2.4354,
+      "ci_high": 2.9497,
+      "ci_excludes_zero": true,
+      "planted_driver": false
+    }
+  ],
+  "metrics": {
+    "majority_baseline": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.1008,
+      "precision_at_top10pct": 0.10209677419354839,
+      "recall_at_top10pct": 0.10047619047619048,
+      "lift_at_top10pct": 1.0128648233486943
+    },
+    "rule_autoship": {
+      "roc_auc": 0.5818646557080721,
+      "pr_auc": 0.1243938135938136,
+      "precision_at_top10pct": 0.16411290322580646,
+      "recall_at_top10pct": 0.16150793650793652,
+      "lift_at_top10pct": 1.6281041986687148
+    },
+    "lr_behaviours": {
+      "roc_auc": 0.8264418460147998,
+      "pr_auc": 0.45254026493455013,
+      "precision_at_top10pct": 0.41935483870967744,
+      "recall_at_top10pct": 0.4126984126984127,
+      "lift_at_top10pct": 4.16026625704045
+    },
+    "lr_behaviours_plus_early_sales": {
+      "roc_auc": 0.9359713042987063,
+      "pr_auc": 0.7588591043739004,
+      "precision_at_top10pct": 0.6451612903225806,
+      "recall_at_top10pct": 0.6349206349206349,
+      "lift_at_top10pct": 6.400409626216078
+    }
+  },
+  "odds_ratios_behaviours_model": [
+    {
+      "feature": "autoship_m3",
+      "odds_ratio_per_sd": 1.5079674290440161,
+      "ci_low": 1.1651582948858443,
+      "ci_high": 2.003340415339216,
+      "planted_driver": true
+    },
+    {
+      "feature": "seminars_per_month",
+      "odds_ratio_per_sd": 1.2486782697541743,
+      "ci_low": 1.0047488807927776,
+      "ci_high": 1.5398339998529893,
+      "planted_driver": true
+    },
+    {
+      "feature": "training_modules_m3",
+      "odds_ratio_per_sd": 1.415781257231536,
+      "ci_low": 1.1191930021148886,
+      "ci_high": 1.880927502720746,
+      "planted_driver": true
+    },
+    {
+      "feature": "team_size_m3",
+      "odds_ratio_per_sd": 2.5062121503427925,
+      "ci_low": 2.0577141688465654,
+      "ci_high": 3.2139758635158135,
+      "planted_driver": true
+    },
+    {
+      "feature": "sponsor_depth",
+      "odds_ratio_per_sd": 0.7910970439522608,
+      "ci_low": 0.614775997884117,
+      "ci_high": 1.0267536940598336,
+      "planted_driver": false
+    },
+    {
+      "feature": "random_noise",
+      "odds_ratio_per_sd": 1.042732048784929,
+      "ci_low": 0.8019913554272278,
+      "ci_high": 1.3803803386376985,
+      "planted_driver": false
+    }
+  ],
+  "recovery": {
+    "planted_with_ci_excluding_zero_profile": 4,
+    "planted_total": 4,
+    "controls_with_ci_excluding_zero_profile": [],
+    "planted_or_ci_above_one_in_model": 4,
+    "controls_or_ci_excludes_one_in_model": []
+  }
+}
