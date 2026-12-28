@@ -110,3 +110,10 @@ Set `PRA_DATA` and `PRA_RESULTS` to write to other folders (used for the dev run
 
 ## What would change on real data
 Real definitions of churn and top performer from the business; compliance and consent review for member and seminar data; survival models with time-varying features; cohort-wise cross-validation; checks for rank and commission fields that leak the outcome; a validated multilingual text model; and a pilot to test interventions.
+
+## Round 2 pre-registration (written before the round-2 runs)
+The data generator and planted effects are NOT changed in round 2. Round-1 outputs are kept unchanged in `results/round1/`.
+Questions declared in advance:
+1. **Decision value:** at a fixed call budget (top 10% and top 20% of partners), how many churners does each outreach policy reach per 100 calls: random, the "no auto-ship" rule, logistic regression? Bootstrap CIs. If the rule ties the model, that is the finding.
+2. **Feature window:** does a longer behaviour window help? Features from tenure months 1-6, label = quits in months 7-9, same time-split logic (train cohorts 0-5, gap 6-8, test cohorts 9-14), compared with the 3-month setup, reported with CIs whatever the result. My expectation is a modest gain, not a large one.
+3. **Independent text test:** a separate model writes 360 harder texts (`data/holdout_texts_independent.csv`). The NMF pipeline (k=6) is frozen in a commit before that file is read, then run once on it.

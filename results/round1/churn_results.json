@@ -1,0 +1,346 @@
+{
+  "split": {
+    "train_cohorts": "join_month <= 8",
+    "gap": "join_month 9..11 dropped",
+    "test_cohorts": "join_month 12..17",
+    "n_train": 1603,
+    "n_test": 1120,
+    "train_churn_rate": 0.1572052401746725,
+    "test_churn_rate": 0.18928571428571428
+  },
+  "metrics": {
+    "majority_baseline": {
+      "roc_auc": 0.5,
+      "pr_auc": 0.18928571428571428,
+      "precision_at_top10pct": 0.1902232142857143,
+      "recall_at_top10pct": 0.10049528301886793,
+      "lift_at_top10pct": 1.0049528301886792,
+      "brier": 0.15448578947225042
+    },
+    "rule_no_autoship": {
+      "roc_auc": 0.5678455656221428,
+      "pr_auc": 0.21305728537348578,
+      "precision_at_top10pct": 0.21919642857142857,
+      "recall_at_top10pct": 0.11580188679245283,
+      "lift_at_top10pct": 1.1580188679245282,
+      "brier": 0.6303571428571428,
+      "flagged_share": 0.7767857142857143,
+      "precision_of_flagged_group": 0.2160919540229885,
+      "recall_of_flagged_group": 0.8867924528301887
+    },
+    "logistic_regression": {
+      "roc_auc": 0.5695910564375364,
+      "pr_auc": 0.21403108927818743,
+      "precision_at_top10pct": 0.20535714285714285,
+      "recall_at_top10pct": 0.10849056603773585,
+      "lift_at_top10pct": 1.0849056603773586,
+      "brier": 0.1545015758565863,
+      "roc_auc_ci95": [
+        0.5302584062524642,
+        0.6099613980868464
+      ]
+    },
+    "gradient_boosting": {
+      "roc_auc": 0.5571700191172804,
+      "pr_auc": 0.22105387015850697,
+      "precision_at_top10pct": 0.21428571428571427,
+      "recall_at_top10pct": 0.11320754716981132,
+      "lift_at_top10pct": 1.1320754716981132,
+      "brier": 0.15565166637062522,
+      "roc_auc_ci95": [
+        0.5171271854065171,
+        0.5954169472968935
+      ]
+    }
+  },
+  "calibration": {
+    "logistic_regression": {
+      "ece": 0.04043997756976855,
+      "bins": [
+        {
+          "bin": 0,
+          "mean_predicted": 0.0668,
+          "observed_rate": 0.1161,
+          "n": 224
+        },
+        {
+          "bin": 1,
+          "mean_predicted": 0.1127,
+          "observed_rate": 0.183,
+          "n": 224
+        },
+        {
+          "bin": 2,
+          "mean_predicted": 0.1526,
+          "observed_rate": 0.2232,
+          "n": 224
+        },
+        {
+          "bin": 3,
+          "mean_predicted": 0.1897,
+          "observed_rate": 0.183,
+          "n": 224
+        },
+        {
+          "bin": 4,
+          "mean_predicted": 0.2464,
+          "observed_rate": 0.2411,
+          "n": 224
+        }
+      ]
+    },
+    "gradient_boosting": {
+      "ece": 0.05732503639458164,
+      "bins": [
+        {
+          "bin": 0,
+          "mean_predicted": 0.0714,
+          "observed_rate": 0.1295,
+          "n": 224
+        },
+        {
+          "bin": 1,
+          "mean_predicted": 0.1097,
+          "observed_rate": 0.183,
+          "n": 224
+        },
+        {
+          "bin": 2,
+          "mean_predicted": 0.1397,
+          "observed_rate": 0.2009,
+          "n": 224
+        },
+        {
+          "bin": 3,
+          "mean_predicted": 0.1825,
+          "observed_rate": 0.2232,
+          "n": 224
+        },
+        {
+          "bin": 4,
+          "mean_predicted": 0.2631,
+          "observed_rate": 0.2098,
+          "n": 224
+        }
+      ]
+    }
+  },
+  "recovery": {
+    "logistic_regression": {
+      "top5_features": [
+        "autoship_m3",
+        "team_size_m3",
+        "seminars_per_month",
+        "pv_last_change",
+        "training_modules_m3"
+      ],
+      "planted_drivers_in_top5": [
+        "autoship_m3",
+        "seminars_per_month",
+        "training_modules_m3",
+        "team_size_m3",
+        "pv_last_change"
+      ],
+      "n_planted_in_top5": 5,
+      "max_irrelevant_auc_drop": -0.001670684066162381,
+      "irrelevant_ranks": {
+        "age_band": 6,
+        "sponsor_depth": 7,
+        "region": 8,
+        "random_noise": 9,
+        "signup_channel": 11
+      }
+    },
+    "gradient_boosting": {
+      "top5_features": [
+        "autoship_m3",
+        "team_size_m3",
+        "seminars_per_month",
+        "pv_log_trend",
+        "random_noise"
+      ],
+      "planted_drivers_in_top5": [
+        "autoship_m3",
+        "seminars_per_month",
+        "team_size_m3"
+      ],
+      "n_planted_in_top5": 3,
+      "max_irrelevant_auc_drop": 0.0004911790374865111,
+      "irrelevant_ranks": {
+        "random_noise": 5,
+        "region": 7,
+        "age_band": 8,
+        "signup_channel": 9,
+        "sponsor_depth": 12
+      }
+    },
+    "lr_sign_matches_planted": {
+      "autoship_m3": true,
+      "seminars_per_month": true,
+      "training_modules_m3": false,
+      "team_size_m3": true,
+      "pv_last_change": true
+    },
+    "lr_coefficients": {
+      "autoship_m3": -0.3944,
+      "seminars_per_month": -0.1898,
+      "training_modules_m3": 0.0523,
+      "team_size_m3": -0.3114,
+      "pv_mean_m1_3": 0.1283,
+      "pv_log_trend": 0.0535,
+      "pv_last_change": -0.0667,
+      "sponsor_depth": -0.08,
+      "random_noise": -0.0785
+    }
+  },
+  "permutation_importance": {
+    "logistic_regression": [
+      {
+        "feature": "autoship_m3",
+        "mean_auc_drop": 0.06445,
+        "std": 0.01191,
+        "rank": 1
+      },
+      {
+        "feature": "team_size_m3",
+        "mean_auc_drop": 0.04106,
+        "std": 0.0089,
+        "rank": 2
+      },
+      {
+        "feature": "seminars_per_month",
+        "mean_auc_drop": 0.00595,
+        "std": 0.00861,
+        "rank": 3
+      },
+      {
+        "feature": "pv_last_change",
+        "mean_auc_drop": 0.00512,
+        "std": 0.00354,
+        "rank": 4
+      },
+      {
+        "feature": "training_modules_m3",
+        "mean_auc_drop": -0.00035,
+        "std": 0.00235,
+        "rank": 5
+      },
+      {
+        "feature": "age_band",
+        "mean_auc_drop": -0.00167,
+        "std": 0.00367,
+        "rank": 6
+      },
+      {
+        "feature": "sponsor_depth",
+        "mean_auc_drop": -0.0017,
+        "std": 0.00409,
+        "rank": 7
+      },
+      {
+        "feature": "region",
+        "mean_auc_drop": -0.00209,
+        "std": 0.00635,
+        "rank": 8
+      },
+      {
+        "feature": "random_noise",
+        "mean_auc_drop": -0.00233,
+        "std": 0.00338,
+        "rank": 9
+      },
+      {
+        "feature": "pv_log_trend",
+        "mean_auc_drop": -0.00294,
+        "std": 0.00203,
+        "rank": 10
+      },
+      {
+        "feature": "signup_channel",
+        "mean_auc_drop": -0.00517,
+        "std": 0.0032,
+        "rank": 11
+      },
+      {
+        "feature": "pv_mean_m1_3",
+        "mean_auc_drop": -0.00699,
+        "std": 0.00492,
+        "rank": 12
+      }
+    ],
+    "gradient_boosting": [
+      {
+        "feature": "autoship_m3",
+        "mean_auc_drop": 0.04923,
+        "std": 0.01022,
+        "rank": 1
+      },
+      {
+        "feature": "team_size_m3",
+        "mean_auc_drop": 0.02904,
+        "std": 0.00974,
+        "rank": 2
+      },
+      {
+        "feature": "seminars_per_month",
+        "mean_auc_drop": 0.00366,
+        "std": 0.00798,
+        "rank": 3
+      },
+      {
+        "feature": "pv_log_trend",
+        "mean_auc_drop": 0.00294,
+        "std": 0.0055,
+        "rank": 4
+      },
+      {
+        "feature": "random_noise",
+        "mean_auc_drop": 0.00049,
+        "std": 0.00646,
+        "rank": 5
+      },
+      {
+        "feature": "training_modules_m3",
+        "mean_auc_drop": 9e-05,
+        "std": 0.00519,
+        "rank": 6
+      },
+      {
+        "feature": "region",
+        "mean_auc_drop": -0.00103,
+        "std": 0.00262,
+        "rank": 7
+      },
+      {
+        "feature": "age_band",
+        "mean_auc_drop": -0.00313,
+        "std": 0.00289,
+        "rank": 8
+      },
+      {
+        "feature": "signup_channel",
+        "mean_auc_drop": -0.00355,
+        "std": 0.00247,
+        "rank": 9
+      },
+      {
+        "feature": "pv_mean_m1_3",
+        "mean_auc_drop": -0.00414,
+        "std": 0.00918,
+        "rank": 10
+      },
+      {
+        "feature": "pv_last_change",
+        "mean_auc_drop": -0.00476,
+        "std": 0.00983,
+        "rank": 11
+      },
+      {
+        "feature": "sponsor_depth",
+        "mean_auc_drop": -0.00563,
+        "std": 0.00687,
+        "rank": 12
+      }
+    ]
+  }
+}
