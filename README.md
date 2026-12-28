@@ -7,7 +7,7 @@ The scenario: a direct-selling health-products company wants to understand why p
 ## What this shows
 - A one-line rule ("partner has no auto-ship after 3 months") does as well as logistic regression and gradient boosting at picking which partners to call: at a 10% or 20% call budget, no policy, including the models, is reliably better than calling at random, and the rule saves building and running a model.
 - A longer behaviour window (6 months instead of 3) did not help in this simulation. What the data does show clearly: the planted drivers are recoverable, and top-performer status is predictable from early behaviour.
-- Everything is synthetic, so this tests the method, not the real world. Round-1 results are kept unchanged in `results/round1/`.
+- On independent, harder text the unsupervised topic model recovers themes only weakly (ARI 0.12). Everything is synthetic, so this tests the method, not the real world. Round-1 results are kept unchanged in `results/round1/`.
 
 | Question (test on later cohorts) | Result | Comparison |
 |---|---|---|
@@ -16,7 +16,7 @@ The scenario: a direct-selling health-products company wants to understand why p
 | 3-month churn model, ROC-AUC | 0.570 (0.53-0.61) | Rule 0.568; majority 0.500 |
 | 6-month features, ROC-AUC (matched cohorts) | Logistic regression 0.584 (0.51-0.67) | 3-month features, same cohorts: 0.591 (0.55-0.63) |
 | Top-performer model, ROC-AUC | 0.826 from early behaviours | Auto-ship rule 0.582; majority 0.500 |
-| Seminar themes recovered (own templates), ARI | 1.00 | Random 0.00; K-means also 1.00 (text too easy) |
+| Seminar themes, ARI: own easy templates / independent harder texts | 1.00 / 0.12 | Random 0.00; K-means 1.00 / 0.06; supervised accuracy 0.75 on independent texts |
 | Churn by auto-ship at month 3 | 9.5% with auto-ship | 19.5% without |
 
 ![Dashboard, Retention tab](docs/dashboard_retention.png)
@@ -125,6 +125,16 @@ Declared in advance (see pre-registration above). Setups B and C use the same co
 No gain from 6-month features. Note the instability: on cohort set B the logistic regression reaches 29.4 churners per 100 calls (about 1.5x the 19.6% base rate), while on round-1 split A it is 20.5. A different split gives a noticeably different answer, which is another reason not to trust a single time split. The leakage test is extended to 6-month features (`tests/test_pipeline.py`).
 
 ![Decision value and window](docs/decision_value.png)
+
+### Independent text test (`src/nlp_holdout.py`, `results/nlp_holdout_results.json`)
+360 harder texts (6 themes, 60 each) were written by a separate model into `data/holdout_texts_independent.csv`. The NMF pipeline (k=6) was frozen in a commit before the file was read (`src/nlp.py` unchanged since round 1) and run once.
+| Method | ARI | Best-match accuracy |
+|---|---|---|
+| NMF, 6 topics (frozen pipeline, unsupervised) | 0.124 | 0.367 |
+| K-means on TF-IDF (unsupervised) | 0.056 | 0.308 |
+| Random assignment (1,000 draws) | -0.000 | 0.223 (95th percentile 0.242) |
+| TF-IDF + logistic regression, 5-fold CV (supervised upper reference) | n/a | 0.747 |
+The unsupervised topic model is clearly above random on independent text but far from the 1.00 seen on my own templates. So the round-1 perfect score came from easy, self-written text and should not be quoted as evidence of real-world topic quality. With labels, a plain classifier reaches 0.75, so the themes are learnable; topic modelling without labels does not recover them well on this harder text.
 
 ## How to run
 ```

@@ -1,0 +1,152 @@
+{
+  "n_texts": 360,
+  "n_themes": 6,
+  "nmf_k6": {
+    "ari": 0.12415235734490443,
+    "nmi": 0.186046980062753,
+    "best_match_accuracy": 0.36666666666666664
+  },
+  "kmeans_tfidf": {
+    "ari": 0.055613537625392784,
+    "nmi": 0.11885548916338695,
+    "best_match_accuracy": 0.30833333333333335
+  },
+  "random_baseline": {
+    "ari_mean": -5.2912459624342286e-05,
+    "ari_p95": 0.006633277123468757,
+    "best_match_accuracy_mean": 0.22336111111111118,
+    "best_match_accuracy_p95": 0.24166666666666667
+  },
+  "supervised_tfidf_logreg_5fold_accuracy": 0.7472222222222222,
+  "majority_share": 0.16666666666666666,
+  "topic_top_words": {
+    "topic_0": [
+      "people",
+      "group",
+      "sales",
+      "getting",
+      "chat",
+      "partners",
+      "proud",
+      "asked"
+    ],
+    "topic_1": [
+      "order",
+      "says",
+      "app",
+      "portal",
+      "refund",
+      "tracking",
+      "time",
+      "shows"
+    ],
+    "topic_2": [
+      "like",
+      "feels",
+      "feels like",
+      "recruiting",
+      "just",
+      "family",
+      "feel like",
+      "wrote"
+    ],
+    "topic_3": [
+      "mentor",
+      "goal",
+      "quarter",
+      "feel",
+      "small",
+      "day",
+      "just",
+      "finally"
+    ],
+    "topic_4": [
+      "team",
+      "customers",
+      "new",
+      "product",
+      "want",
+      "asking",
+      "week",
+      "said"
+    ],
+    "topic_5": [
+      "ship",
+      "auto",
+      "auto ship",
+      "month",
+      "notice",
+      "right",
+      "email",
+      "account"
+    ]
+  },
+  "topic_to_best_matching_theme": {
+    "topic_0": "community_mentoring",
+    "topic_1": "logistics_complaints",
+    "topic_2": "recruiting_pressure",
+    "topic_3": "success_stories",
+    "topic_4": "product_knowledge",
+    "topic_5": "income_worries"
+  },
+  "confusion_rows_topic_cols_theme": {
+    "themes": [
+      "community_mentoring",
+      "income_worries",
+      "logistics_complaints",
+      "product_knowledge",
+      "recruiting_pressure",
+      "success_stories"
+    ],
+    "matrix": [
+      [
+        14,
+        3,
+        0,
+        3,
+        19,
+        9
+      ],
+      [
+        3,
+        15,
+        41,
+        7,
+        1,
+        2
+      ],
+      [
+        5,
+        6,
+        1,
+        3,
+        11,
+        5
+      ],
+      [
+        23,
+        18,
+        1,
+        8,
+        4,
+        26
+      ],
+      [
+        12,
+        13,
+        6,
+        35,
+        24,
+        18
+      ],
+      [
+        3,
+        5,
+        11,
+        4,
+        1,
+        0
+      ]
+    ]
+  }
+}
